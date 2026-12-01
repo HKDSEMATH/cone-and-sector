@@ -224,16 +224,10 @@
   #explorer[data-step="3"] .hl-ratio{filter:drop-shadow(0 0 5px rgba(31,122,109,.4))}
   #explorer[data-step="4"] .stage{filter:saturate(.72);opacity:.7}
   #explorer[data-step="4"] .divider span{opacity:.5}
-  .stage.roll-highlight .hl-arc{stroke-width:5;filter:drop-shadow(0 0 6px rgba(226,154,43,.9))}
-  .stage.roll-phase-1 .sector-panel,
-  .stage.roll-phase-3 .cone-panel{
-    border-color:#e3bd74;
-    box-shadow:0 0 0 3px #e3bd74, inset 0 0 0 2px #f0d49b;
-  }
-  .stage.roll-phase-1 .cone-panel,
-  .stage.roll-phase-3 .sector-panel{opacity:.5}
-  .stage.roll-phase-2 .cone-panel,
-  .stage.roll-phase-2 .sector-panel{opacity:.9;border-color:#e3bd74}
+  .cone-panel{transition:background .45s ease}
+  .cone-panel.is-unfolded{background:linear-gradient(180deg,#f8fdfb,#eaf5f1)}
+  .cone-panel.is-unfolding .panel-head{opacity:.3}
+  .panel-head{transition:opacity .3s ease}
   .roll-caption{
     position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
     z-index:8;margin:0;padding:8px 14px;border-radius:999px;
@@ -290,6 +284,7 @@
     box-shadow:0 2px 9px rgba(30,50,40,.3);
   }
   input[type="range"]:focus-visible{outline:3px solid rgba(31,122,109,.28);outline-offset:4px;border-radius:999px}
+  input[type="range"]:disabled{opacity:.55;cursor:not-allowed}
   .ticks{
     display:flex;justify-content:space-between;margin-top:-2px;
     font-size:10.5px;color:#988b76;font-variant-numeric:tabular-nums;
@@ -323,6 +318,7 @@
   }
   .preset:hover{background:#f5ecda;border-color:#cab897}
   .preset.is-on{background:var(--teal);border-color:var(--teal);color:#fff}
+  .preset:disabled{opacity:.5;cursor:not-allowed}
 
   /* ---------- readout ---------- */
   .readout{display:block;margin-top:14px}
@@ -765,6 +761,10 @@
                 <stop offset="0" stop-color="#fbd9cd"/>
                 <stop offset="1" stop-color="#eab09f"/>
               </radialGradient>
+              <linearGradient id="unfoldSectorGrad" x1="0" y1="0" x2=".7" y2="1">
+                <stop offset="0" stop-color="#c9e9e1"/>
+                <stop offset="1" stop-color="#88c8ba"/>
+              </linearGradient>
               <filter id="softShadow" x="-45%" y="-70%" width="190%" height="240%">
                 <feGaussianBlur stdDeviation="4"/>
               </filter>
@@ -775,6 +775,20 @@
             <ellipse id="baseEllipse" cx="150" cy="207.55" rx="62.5" ry="21.25" fill="url(#baseGrad)"/>
             <path id="coneBody" d="M 150 71.2 L 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55 Z"
                   fill="url(#coneGrad)" stroke="#c95540" stroke-width="2.4" stroke-linejoin="round"/>
+            <g id="unfoldGroup" aria-hidden="true" opacity="0">
+              <path id="unfoldConePath" fill="url(#coneGrad)" stroke="#c95540"
+                    stroke-width="2.4" stroke-linejoin="round"/>
+              <path id="unfoldSectorPath" fill="url(#unfoldSectorGrad)" stroke="#1b6d62"
+                    stroke-width="2.4" stroke-linejoin="round" opacity="0"/>
+              <path id="unfoldArcPath" fill="none" stroke="#e29a2b" stroke-width="4"
+                    stroke-linecap="round" opacity="0"/>
+              <path id="unfoldAngleArc" class="angle-arc" fill="none" opacity="0"/>
+              <text id="unfoldA" class="lab-ink" text-anchor="middle" opacity="0">A</text>
+              <text id="unfoldB" class="lab-ink" text-anchor="middle" opacity="0">B</text>
+              <text id="unfoldTheta" class="lab-theta" text-anchor="middle" opacity="0">θ</text>
+              <text id="unfoldArcLabel" class="lab-amber" text-anchor="middle" opacity="0">arc AB</text>
+            </g>
+
             <path id="baseFront" class="hl-arc" d="M 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55"
                   fill="none" stroke="#e29a2b" stroke-width="4" stroke-linecap="round"/>
             <path id="baseBack" class="hidden-rim" d="M 87.5 207.55 A 62.5 21.25 0 0 1 212.5 207.55"/>
@@ -1447,105 +1461,179 @@
     rolling = true;
 
     const rollBtn = $('rollBtn');
+    const cap = $('rollCaption');
+    const conePanel = document.querySelector('.cone-panel');
+    const presetButtons = [...document.querySelectorAll('.preset')];
     rollBtn.disabled = true;
+    thetaInput.disabled = true;
+    presetButtons.forEach((b) => { b.disabled = true; });
 
-    const stage = $('stage');
-    const sectorSvg = $('sectorSvg');
-    const coneSvg = $('coneSvg');
+    const theta = state.theta;
+    const frac = theta / 360;
+    const full = theta >= 359.5;
 
-    if (reduceMotion()) {
-      const cap = $('rollCaption');
-      const phase = (n, text) => {
-        stage.classList.remove('roll-phase-1', 'roll-phase-2', 'roll-phase-3');
-        stage.classList.add(`roll-phase-${n}`);
-        cap.textContent = text;
-        cap.hidden = false;
-      };
-      stage.classList.add('roll-highlight');
-      phase(1, '1 · The sector is the curved surface');
-      setTimeout(() => phase(2, '2 · The arc becomes the base circle'), 700);
-      setTimeout(() => phase(3, '3 · Same paper, now a cone'), 1500);
-      setTimeout(() => {
-        stage.classList.remove('roll-highlight', 'roll-phase-1', 'roll-phase-2', 'roll-phase-3');
-        cap.hidden = true;
-        cap.textContent = '';
-        rolling = false;
-        rollBtn.disabled = false;
-      }, 2300);
-      return;
+    const rp = CONE_L * frac;
+    const h = Math.sqrt(Math.max(CONE_L * CONE_L - rp * rp, 0));
+    const ry = Math.max(rp * .34, 1.6);
+    const baseY = CONE_CY + (Math.max(h, ry) - ry) / 2;
+    const coneApex = { x: C_CX, y: baseY - h };
+    const sec = sectorPoints(theta);
+    const targetApex = { x: S_CX, y: sec.vy };
+
+    const N = 56;
+    const conePts = [];
+    const secPts = [];
+    for (let i = 0; i <= N; i++) {
+      const ca = Math.PI * i / N;
+      conePts.push({ x: C_CX + rp * Math.cos(ca), y: baseY + ry * Math.sin(ca) });
+      const sa = sec.a1 + (sec.a2 - sec.a1) * i / N;
+      secPts.push({ x: S_CX + L_PX * Math.cos(sa), y: sec.vy + L_PX * Math.sin(sa) });
     }
 
-    const sRect = sectorSvg.getBoundingClientRect();
-    const cRect = coneSvg.getBoundingClientRect();
-    const stRect = stage.getBoundingClientRect();
+    const inset = .94;
+    $('unfoldA').setAttribute('x', S_CX + (sec.A.x - S_CX) * inset);
+    $('unfoldA').setAttribute('y', sec.vy + (sec.A.y - sec.vy) * inset);
+    $('unfoldB').setAttribute('x', S_CX + (sec.B.x - S_CX) * inset);
+    $('unfoldB').setAttribute('y', sec.vy + (sec.B.y - sec.vy) * inset);
+    $('unfoldTheta').setAttribute('x', S_CX);
+    $('unfoldTheta').setAttribute('y', sec.vy + 57);
+    $('unfoldArcLabel').setAttribute('x', S_CX);
+    $('unfoldArcLabel').setAttribute('y', sec.vy + L_PX - 12);
+    $('unfoldArcLabel').textContent = full ? 'whole circle' : 'arc AB';
+    const ar = 36;
+    const ap1 = { x: S_CX + ar * Math.cos(sec.a1), y: sec.vy + ar * Math.sin(sec.a1) };
+    const ap2 = { x: S_CX + ar * Math.cos(sec.a2), y: sec.vy + ar * Math.sin(sec.a2) };
+    $('unfoldAngleArc').setAttribute('d',
+      `M ${ap1.x} ${ap1.y} A ${ar} ${ar} 0 ${theta > 180 ? 1 : 0} 1 ${ap2.x} ${ap2.y}`);
 
-    const ghost = sectorSvg.cloneNode(true);
-    ghost.removeAttribute('id');
-    ghost.setAttribute('aria-hidden', 'true');
-    ghost.classList.add('roll-ghost');
-    Object.assign(ghost.style, {
-      position: 'absolute',
-      left: `${sRect.left - stRect.left}px`,
-      top: `${sRect.top - stRect.top}px`,
-      width: `${sRect.width}px`,
-      height: `${sRect.height}px`,
-      margin: '0',
-      pointerEvents: 'none',
-      zIndex: '20',
-      filter: 'drop-shadow(0 12px 18px rgba(40,70,60,.18))'
-    });
-    stage.appendChild(ghost);
+    const group = $('unfoldGroup');
+    group.setAttribute('opacity', '1');
+    $('coneBody').style.opacity = '0';
+    cap.hidden = false;
+    cap.textContent = 'Unfolding the cone into its sector…';
+    conePanel.classList.add('is-unfolding');
 
-    if (typeof ghost.animate !== 'function') {
-      ghost.remove();
-      rolling = false;
-      rollBtn.disabled = false;
-      announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
-      return;
+    const ease = (p) => .5 - .5 * Math.cos(Math.PI * Math.min(1, Math.max(0, p)));
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    function draw(t) {
+      const ax = lerp(coneApex.x, targetApex.x, t);
+      const ay = lerp(coneApex.y, targetApex.y, t);
+      const pts = [];
+      for (let i = 0; i <= N; i++) {
+        pts.push({ x: lerp(conePts[i].x, secPts[i].x, t), y: lerp(conePts[i].y, secPts[i].y, t) });
+      }
+
+      let d = `M ${ax} ${ay} L ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i <= N; i++) d += ` L ${pts[i].x} ${pts[i].y}`;
+      d += ' Z';
+      let arcD = `M ${pts[0].x} ${pts[0].y}`;
+      for (let i = 1; i <= N; i++) arcD += ` L ${pts[i].x} ${pts[i].y}`;
+
+      $('unfoldConePath').setAttribute('d', d);
+      $('unfoldSectorPath').setAttribute('d', d);
+      $('unfoldArcPath').setAttribute('d', arcD);
+
+      const out = 1 - t;
+      $('unfoldConePath').setAttribute('opacity', out);
+      $('unfoldSectorPath').setAttribute('opacity', t);
+      $('unfoldArcPath').setAttribute('opacity', t);
+      $('unfoldA').setAttribute('opacity', full ? 0 : t);
+      $('unfoldB').setAttribute('opacity', full ? 0 : t);
+      $('unfoldTheta').setAttribute('opacity', full ? 0 : t);
+      $('unfoldAngleArc').setAttribute('opacity', full ? 0 : t);
+      $('unfoldArcLabel').setAttribute('opacity', t);
+
+      const aX = ax + (pts[0].x - ax) * .94;
+      const aY = ay + (pts[0].y - ay) * .94;
+      const bX = ax + (pts[N].x - ax) * .94;
+      const bY = ay + (pts[N].y - ay) * .94;
+      $('unfoldA').setAttribute('x', aX);
+      $('unfoldA').setAttribute('y', aY);
+      $('unfoldB').setAttribute('x', bX);
+      $('unfoldB').setAttribute('y', bY);
+      $('unfoldTheta').setAttribute('x', ax);
+      $('unfoldTheta').setAttribute('y', ay + 57);
+      const arcMid = pts[Math.round(N / 2)];
+      $('unfoldArcLabel').setAttribute('x', arcMid.x);
+      $('unfoldArcLabel').setAttribute('y', arcMid.y - 8);
+
+      ['baseEllipse', 'baseFront', 'baseBack', 'coneShadow', 'radiusLine', 'coneFlat'].forEach((id) => {
+        $(id).style.opacity = String(out);
+      });
+      const labelOut = Math.max(0, 1 - t * 1.6);
+      ['rLabel', 'oLabel', 'baseLabel'].forEach((id) => {
+        $(id).style.opacity = String(labelOut);
+      });
+      $('coneBody').style.opacity = '0';
+
+      $('vLabel').setAttribute('x', ax);
+      $('vLabel').setAttribute('y', ay - 10);
+      $('apexDot').setAttribute('cx', ax);
+      $('apexDot').setAttribute('cy', ay);
+      $('slantLine').setAttribute('x1', ax);
+      $('slantLine').setAttribute('y1', ay);
+      $('slantLine').setAttribute('x2', pts[N].x);
+      $('slantLine').setAttribute('y2', pts[N].y);
+      $('lLabel').setAttribute('x', (ax + pts[N].x) / 2 - 13);
+      $('lLabel').setAttribute('y', (ay + pts[N].y) / 2 + 5);
     }
 
-    const dx = (cRect.left + cRect.width / 2) - (sRect.left + sRect.width / 2);
-    const dy = (cRect.top + cRect.height / 2) - (sRect.top + sRect.height / 2);
-    const targetScale = Math.max(.34, Math.min(cRect.width / sRect.width, cRect.height / sRect.height) * .58);
+    const unfoldMs = 1100;
+    const holdMs = 600;
+    const foldMs = 1100;
+    const total = unfoldMs + holdMs + foldMs;
+    const started = performance.now();
+    let phase = 0;
+    let done = false;
 
-    const flight = ghost.animate([
-      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: .96, offset: 0 },
-      { transform: `translate(${dx * .52}px, ${dy * .52 - 26}px) scale(${(1 + targetScale) / 2}) rotate(-8deg)`, opacity: .82, offset: .55 },
-      { transform: `translate(${dx}px, ${dy}px) scale(${targetScale}) rotate(-13deg)`, opacity: 0, offset: 1 }
-    ], {
-      duration: 1250,
-      easing: 'cubic-bezier(.38,0,.22,1)',
-      fill: 'forwards'
-    });
-
-    coneSvg.animate([
-      { filter: 'brightness(1)' },
-      { filter: 'brightness(1.16)' },
-      { filter: 'brightness(1)' }
-    ], { duration: 1250, easing: 'ease-in-out' });
-
-    const baseGlow = coneSvg.animate([
-      { filter: 'drop-shadow(0 0 0 rgba(226,154,43,0))' },
-      { filter: 'drop-shadow(0 0 7px rgba(226,154,43,.9))' },
-      { filter: 'drop-shadow(0 0 0 rgba(226,154,43,0))' }
-    ], { duration: 1250, easing: 'ease-in-out', delay: 420 });
-
-    let cleaned = false;
-    const cleanup = (say) => {
-      if (cleaned) return;
-      cleaned = true;
-      ghost.remove();
+    function finish() {
+      if (done) return;
+      done = true;
+      group.setAttribute('opacity', '0');
+      ['coneBody', 'baseEllipse', 'baseFront', 'baseBack', 'coneShadow', 'radiusLine', 'rLabel', 'oLabel', 'baseLabel', 'coneFlat'].forEach((id) => {
+        $(id).style.opacity = '';
+      });
+      conePanel.classList.remove('is-unfolding', 'is-unfolded');
+      renderCone(state.theta / 360);
+      cap.hidden = true;
+      cap.textContent = '';
       rolling = false;
       rollBtn.disabled = false;
-      if (say) announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
-    };
-    flight.onfinish = () => cleanup(true);
-    flight.oncancel = () => cleanup(false);
-    // a safety net for a paused/background tab: never leave the copy behind
-    setTimeout(() => cleanup(true), 2400);
-    // keep the glow animation referenced
-    void baseGlow;
+      thetaInput.disabled = false;
+      presetButtons.forEach((b) => { b.disabled = false; });
+      announce('The cone unfolds into the sector, then folds back into the cone.');
+    }
+
+    function frame(now) {
+      if (done) return;
+      const e = now - started;
+      let t;
+      if (e < unfoldMs) t = ease(e / unfoldMs);
+      else if (e < unfoldMs + holdMs) t = 1;
+      else if (e < total) t = 1 - ease((e - unfoldMs - holdMs) / foldMs);
+      else t = 0;
+      draw(t);
+
+      if (e >= unfoldMs && phase === 0) {
+        phase = 1;
+        conePanel.classList.add('is-unfolded');
+        cap.textContent = 'Same sector — the arc is the base circle.';
+      }
+      if (e >= unfoldMs + holdMs && phase === 1) {
+        phase = 2;
+        conePanel.classList.remove('is-unfolded');
+        cap.textContent = 'Folding back into the cone…';
+      }
+
+      if (e < total) requestAnimationFrame(frame);
+      else finish();
+    }
+
+    requestAnimationFrame(frame);
+    setTimeout(() => { if (!done) finish(); }, total + 900);
   }
+
 
   $('rollBtn').addEventListener('click', rollIt);
 
