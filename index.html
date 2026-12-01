@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From sector to cone — why r/l = θ/360</title>
+<meta name="description" content="A self-study interactive page: a cone’s curved surface is a sector, and the sector angle θ fixes the base radius r by r/l = θ/360.">
+<style>
+  :root{
+    --paper:#f6efe1;
+    --card:#fffdf8;
+    --ink:#23262e;
+    --muted:#6f6658;
+    --line:#e3d7c1;
+    --teal:#1f7a6d;
+    --teal-deep:#145e54;
+    --teal-soft:#d9ede7;
+    --coral:#cf5a43;
+    --coral-deep:#a63f2c;
+    --coral-soft:#f6d6cc;
+    --amber:#9a6408;
+    --amber-bright:#e29a2b;
+    --amber-soft:#f8e8c8;
+    --indigo:#3d55c7;
+    --indigo-soft:#e0e4fb;
+    --green:#2f7d4f;
+    --red:#b23b3b;
+    --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+    --shadow:0 24px 60px -38px rgba(54,40,18,.45);
+    --radius:22px;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:var(--sans);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 620px at 50% -12%, #fffdf8 0%, #f7f0e3 55%, #f1e8d7 100%);
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  [hidden]{display:none !important}
+  ::selection{background:#f4d7a8;color:#2b2112}
+
+  .page{max-width:1280px;margin:0 auto;padding:0 24px}
+  .sr-only{
+    position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+    overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;
+  }
+  .skip{
+    position:absolute;left:16px;top:-60px;z-index:100;
+    background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;
+    font-size:13px;font-weight:700;text-decoration:none;transition:top .2s;
+  }
+  .skip:focus{top:12px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:48px 0 26px;max-width:860px}
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    margin:0;font-size:11.5px;font-weight:800;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--teal);
+    box-shadow:0 0 0 4px var(--teal-soft);
+  }
+  h1{
+    font-family:var(--serif);font-weight:600;letter-spacing:-.025em;
+    font-size:clamp(40px,6.4vw,68px);line-height:1.02;
+    margin:16px 0 16px;color:#1f2229;
+  }
+  h1 em{font-style:italic;color:var(--teal-deep)}
+  .lede{
+    margin:0;max-width:760px;font-size:clamp(16.5px,2vw,19.5px);
+    line-height:1.58;color:#4c473e;
+  }
+  .inline-formula{
+    font-family:var(--serif);font-style:italic;font-size:1.08em;white-space:nowrap;
+    border-bottom:2px solid var(--amber-bright);padding-bottom:.5px;color:#332b1d;
+  }
+  .hero-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+  .pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11.5px;font-weight:700;letter-spacing:.05em;
+    padding:6px 11px;border-radius:999px;
+    background:#fff9ec;border:1px solid #e7d9bf;color:#6c5d45;
+  }
+  .pill strong{color:var(--teal-deep)}
+  .pill.ghost{background:transparent;border-color:#ddd0b9;color:#837661}
+
+  /* ---------- stepper ---------- */
+  .stepper{
+    display:flex;align-items:center;gap:5px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:999px;padding:6px;margin-bottom:14px;
+    box-shadow:0 12px 30px -24px rgba(54,40,18,.5);
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .stepper::-webkit-scrollbar{display:none}
+  .step-btn{
+    flex:1;min-width:max-content;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    border:0;background:transparent;border-radius:999px;
+    padding:8px 11px;font:inherit;font-size:12.5px;font-weight:700;
+    color:#7d705c;cursor:pointer;transition:background .18s,color .18s,transform .18s;
+  }
+  .step-btn:hover{background:#f7efe1;color:#433a2c}
+  .step-btn .num{
+    display:grid;place-items:center;width:23px;height:23px;border-radius:50%;
+    background:#f0e6d4;color:#7b6b52;font-size:11.5px;font-weight:800;
+    transition:background .18s,color .18s;
+  }
+  .step-btn[aria-current="step"]{background:var(--ink);color:#fffdf8}
+  .step-btn[aria-current="step"] .num{background:var(--amber-bright);color:#2e1e04}
+  .step-btn.done .num{background:var(--teal-soft);color:var(--teal-deep)}
+  .step-btn.done{color:var(--teal-deep)}
+  .step-btn .lab{white-space:nowrap}
+
+  /* ---------- stage ---------- */
+  .stage{
+    position:relative;display:grid;
+    grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);
+    align-items:stretch;gap:0;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:28px;box-shadow:var(--shadow);
+    padding:14px;overflow:hidden;
+    transition:box-shadow .3s,filter .3s,opacity .3s;
+  }
+  .stage.flash{box-shadow:0 0 0 4px var(--amber-bright),var(--shadow)}
+  .panel{
+    position:relative;min-width:0;display:flex;flex-direction:column;
+    border-radius:20px;padding:13px 13px 4px;
+    background:linear-gradient(180deg,#fffdf9,#fbf6ea);
+    border:1px solid #eee4d2;
+  }
+  /* visual order: the net (sector) on the left, the solid (cone) on the right */
+  .sector-panel{order:1;background:linear-gradient(180deg,#f8fdfb,#eaf5f1)}
+  .cone-panel{order:3;background:linear-gradient(180deg,#fffaf6,#fbeee8)}
+  .panel-head{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    gap:8px;margin-bottom:2px;min-height:26px;
+  }
+  .panel-title{display:flex;align-items:center;gap:8px;min-width:0}
+  .panel-title h2{
+    margin:0;font:800 12px/1.2 var(--sans);
+    letter-spacing:.14em;text-transform:uppercase;color:#4d463a;
+    white-space:nowrap;
+  }
+  .swatch{width:11px;height:11px;border-radius:3px;flex:none;display:inline-block}
+  .swatch.coral{background:var(--coral)}
+  .swatch.teal{background:var(--teal)}
+  .swatch.indigo{background:var(--indigo)}
+  .swatch.amber{background:var(--amber-bright)}
+  .zh{
+    font-size:.82em;font-weight:600;letter-spacing:0;text-transform:none;
+    color:#8b7d68;margin-left:4px;
+  }
+  .panel-tag{
+    font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+    color:#8a7d67;background:#fff9ee;border:1px solid #eadfca;
+    border-radius:999px;padding:4px 8px;white-space:nowrap;
+  }
+  .figure{
+    display:block;width:100%;
+    height:clamp(290px,40vw,500px);
+    overflow:visible;
+  }
+  .figure text{
+    font-family:var(--sans);font-weight:800;font-size:14.5px;
+    paint-order:stroke;stroke-linejoin:round;stroke-width:3.4px;
+  }
+  .cone-panel .figure text{stroke:#fff7f1}
+  .sector-panel .figure text{stroke:#f1faf7}
+  .lab-l{fill:var(--indigo)}
+  .lab-theta{fill:var(--teal-deep);font-size:15px}
+  .lab-amber{fill:#8a5205;font-size:12.5px;letter-spacing:.03em}
+  .lab-ink{fill:#4c4438}
+  .lab-muted{fill:#8d8170;font-size:11.5px;font-weight:700}
+  .edge{fill:none;stroke:var(--indigo);stroke-width:3;stroke-linecap:round}
+  .edge.dashed{stroke-dasharray:6 6;stroke-width:2.3;opacity:.9}
+  .arc-path{fill:none;stroke:var(--amber-bright);stroke-width:4;stroke-linecap:round}
+  .angle-arc{fill:none;stroke:#0f5f55;stroke-width:2.1;stroke-dasharray:3 4;opacity:.85}
+  .sector-fill{fill:url(#sectorGrad);stroke:#1b6d62;stroke-width:2.4}
+  .is-flat #coneBody{opacity:.3}
+  .vertex-dot{fill:#0f4a43}
+  .seam{stroke:#1b6d62;stroke-width:2;stroke-dasharray:6 6}
+  .flat-note{
+    position:absolute;left:50%;top:56px;transform:translateX(-50%);
+    margin:0;background:#fff4e2;border:1px solid #eccf9c;color:#8a5205;
+    font-size:10.5px;font-weight:800;letter-spacing:.03em;
+    padding:4px 9px;border-radius:999px;white-space:nowrap;z-index:2;
+  }
+  .divider{order:2;position:relative;display:flex;align-items:center;justify-content:center}
+  .divider::before{
+    content:"";position:absolute;top:7%;bottom:7%;left:50%;
+    border-left:1.5px dashed #d8cbb2;
+  }
+  .divider span{
+    position:relative;writing-mode:vertical-rl;font-size:9px;
+    letter-spacing:.2em;text-transform:uppercase;color:#9c8e77;
+    background:var(--card);padding:9px 0;
+  }
+
+  /* highlights per step */
+  #explorer[data-step="2"] .hl-arc,
+  #explorer[data-step="3"] .hl-arc{
+    filter:drop-shadow(0 0 6px rgba(226,154,43,.85));
+    stroke-width:5;
+  }
+  #explorer[data-step="2"] .lab-amber{fill:#7a4703}
+  #explorer[data-step="3"] .hl-ratio{filter:drop-shadow(0 0 5px rgba(31,122,109,.4))}
+  #explorer[data-step="4"] .stage{filter:saturate(.72);opacity:.7}
+  #explorer[data-step="4"] .divider span{opacity:.5}
+  .stage.roll-highlight .hl-arc{stroke-width:5;filter:drop-shadow(0 0 6px rgba(226,154,43,.9))}
+  .stage.roll-highlight .cone-panel,
+  .stage.roll-highlight .sector-panel{border-color:#e3bd74;box-shadow:inset 0 0 0 2px #f0d49b}
+
+  /* ---------- legend ---------- */
+  .legend{
+    display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;
+    padding:10px 4px 0;color:#817460;font-size:11.5px;font-weight:600;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend i{width:9px;height:9px;border-radius:2px}
+
+  /* ---------- controls ---------- */
+  .control-bar{
+    display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap;
+    margin-top:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:22px;padding:15px 18px 13px;box-shadow:var(--shadow);
+  }
+  .control-slider{flex:1;min-width:250px}
+  .control-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:2px}
+  .control-head label{font-size:13.5px;font-weight:800;color:#4a4235}
+  .control-head output{
+    font-family:var(--serif);font-size:26px;font-weight:600;color:var(--teal-deep);
+    font-variant-numeric:tabular-nums;line-height:1;
+  }
+  input[type="range"]{
+    --p:39.1%;
+    -webkit-appearance:none;appearance:none;
+    display:block;width:100%;height:28px;margin:3px 0 0;
+    background:transparent;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:10px;border-radius:999px;
+    background:linear-gradient(to right,var(--teal) 0 var(--p),#eadfca var(--p) 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:24px;height:24px;margin-top:-7px;border-radius:50%;
+    background:var(--teal);border:3px solid #fffdf8;
+    box-shadow:0 2px 9px rgba(30,50,40,.3);
+  }
+  input[type="range"]::-moz-range-track{
+    height:10px;border-radius:999px;
+    background:linear-gradient(to right,var(--teal) 0 var(--p),#eadfca var(--p) 100%);
+  }
+  input[type="range"]::-moz-range-thumb{
+    width:19px;height:19px;border-radius:50%;
+    background:var(--teal);border:3px solid #fffdf8;
+    box-shadow:0 2px 9px rgba(30,50,40,.3);
+  }
+  input[type="range"]:focus-visible{outline:3px solid rgba(31,122,109,.28);outline-offset:4px;border-radius:999px}
+  .ticks{
+    display:flex;justify-content:space-between;margin-top:-2px;
+    font-size:10.5px;color:#988b76;font-variant-numeric:tabular-nums;
+  }
+  .control-actions{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:1px}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:999px;border:1px solid transparent;
+    padding:11px 18px;font:800 13.5px/1 var(--sans);
+    cursor:pointer;white-space:nowrap;
+    transition:transform .15s,box-shadow .15s,background .15s,border-color .15s,opacity .15s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible{outline:3px solid rgba(31,122,109,.3);outline-offset:2px}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+  .btn svg{width:15px;height:15px;flex:none}
+  .btn-primary{background:var(--teal);color:#fff;box-shadow:0 9px 20px -12px rgba(31,122,109,.95)}
+  .btn-primary:hover{background:#1b6c60}
+  .btn-coral{background:#fff7f2;color:var(--coral-deep);border-color:#e8b9ab}
+  .btn-coral:hover{background:#ffece4;border-color:#d99a87}
+  .btn-ghost{background:transparent;color:#5b5143;border-color:#d9cdb7}
+  .btn-ghost:hover{background:#f8f1e4}
+  .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .preset{
+    border:1px solid #ddd0b8;background:#fdf9ef;color:#6b5d47;
+    border-radius:999px;padding:7px 11px;font:800 11.5px/1 var(--sans);
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .preset:hover{background:#f5ecda;border-color:#cab897}
+  .preset.is-on{background:var(--teal);border-color:var(--teal);color:#fff}
+
+  /* ---------- readout ---------- */
+  .readout{
+    display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+    gap:14px;margin-top:14px;
+  }
+  .readout-main{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px 15px;box-shadow:var(--shadow);
+    min-width:0;
+  }
+  .eq-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .eq-kicker{
+    font-size:10.5px;font-weight:800;letter-spacing:.14em;
+    text-transform:uppercase;color:#91836c;
+  }
+  .check{
+    display:inline-flex;align-items:center;gap:5px;
+    font-size:10.5px;font-weight:800;color:#246b47;
+    background:#e8f5ec;border:1px solid #c8e5d2;border-radius:999px;padding:3px 8px;
+  }
+  .eq-line{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+  .eq-card{
+    flex:1;min-width:170px;background:#fdf8ec;border:1px solid #f0e3c8;
+    border-radius:14px;padding:9px 12px 10px;
+  }
+  .eq-card .tag{
+    display:block;font-size:10px;font-weight:800;letter-spacing:.09em;
+    text-transform:uppercase;color:#8a5a00;
+  }
+  .eq-card strong{
+    display:block;font-family:var(--serif);font-weight:600;
+    font-size:24px;line-height:1.15;color:#3a3226;
+    font-variant-numeric:tabular-nums;
+  }
+  .eq-card strong span{font-size:1em}
+  .eq-card small{display:block;font-size:11.5px;color:#8b7f6b;margin-top:1px}
+  .eq-sign{
+    display:grid;place-items:center;font-family:var(--serif);
+    font-size:26px;color:#8a7b63;padding:0 1px;
+  }
+  .meters{margin-top:13px;display:grid;gap:8px}
+  .ratio-row{
+    display:grid;grid-template-columns:62px minmax(0,1fr) 52px;
+    align-items:center;gap:10px;
+  }
+  .ratio-name{font-family:var(--serif);font-style:italic;font-size:15px;color:#5b5143}
+  .meter{height:12px;border-radius:999px;background:#eee3d0;overflow:hidden}
+  .meter i{
+    display:block;height:100%;border-radius:999px;background:var(--teal);
+    transition:width .3s ease;
+  }
+  .meter i.coral{background:var(--coral)}
+  .ratio-val{
+    font-size:12.5px;font-weight:800;color:#5b5143;text-align:right;
+    font-variant-numeric:tabular-nums;
+  }
+  .ratio-note{margin:1px 0 0;font-size:11.5px;color:#91846f;line-height:1.4}
+
+  .formula-card{
+    position:relative;overflow:hidden;
+    background:var(--ink);color:#f8f2e6;
+    border-radius:var(--radius);padding:18px 20px;
+    display:flex;flex-direction:column;justify-content:center;
+    box-shadow:0 26px 60px -40px rgba(20,18,14,.9);
+    min-width:0;
+  }
+  .formula-card::after{
+    content:"";position:absolute;right:-50px;bottom:-80px;
+    width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(226,154,43,.3),transparent 66%);
+    pointer-events:none;
+  }
+  .formula-kicker{
+    margin:0;font-size:10px;font-weight:800;letter-spacing:.18em;
+    text-transform:uppercase;color:#d9a64a;position:relative;z-index:1;
+  }
+  .formula{
+    display:flex;align-items:center;gap:12px;
+    font-family:var(--serif);font-size:clamp(32px,3.6vw,44px);
+    line-height:1;margin:9px 0 11px;
+    position:relative;z-index:1;
+  }
+  .frac{
+    display:inline-grid;grid-template-rows:auto auto;
+    text-align:center;line-height:1.02;vertical-align:middle;
+    padding:0 .06em;
+  }
+  .frac .num{padding-bottom:.08em}
+  .frac .den{border-top:2px solid currentColor;padding-top:.06em}
+  .formula .eq{font-family:var(--serif);font-size:.78em;color:#c9bda8}
+  .subst{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    font-family:var(--serif);font-size:15.5px;color:#d8cdb9;
+    position:relative;z-index:1;
+  }
+  .subst .frac.small{font-size:14.5px}
+  .subst .eq{font-size:.8em;color:#a99c85}
+  .subst .val{
+    color:#f0b55a;font-weight:700;font-variant-numeric:tabular-nums;
+  }
+  .formula-note{
+    margin:10px 0 0;font-size:11.5px;line-height:1.45;
+    color:#a99c85;position:relative;z-index:1;
+  }
+
+  /* ---------- step card ---------- */
+  .step-card{
+    position:relative;margin-top:14px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px 22px;
+    box-shadow:var(--shadow);
+  }
+  .step-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .step-count{
+    font-size:10.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--teal-deep);background:var(--teal-soft);
+    border-radius:999px;padding:5px 9px;white-space:nowrap;
+  }
+  .step-top h2{
+    margin:0;font-family:var(--serif);font-weight:600;letter-spacing:-.01em;
+    font-size:clamp(22px,2.6vw,29px);line-height:1.15;color:#28241c;
+  }
+  .step-body{
+    margin-top:10px;max-width:850px;
+    font-size:15.5px;line-height:1.62;color:#4f4a41;
+  }
+  .step-body p{margin:0 0 8px}
+  .step-body p:last-child{margin-bottom:0}
+  .step-body b{color:var(--ink)}
+  .step-body .mini-eq{
+    display:inline-block;margin:8px 0 4px;
+    font-family:var(--serif);font-size:21px;color:var(--ink);
+    background:#fbf3e3;border-left:3px solid var(--amber-bright);
+    border-radius:0 10px 10px 0;padding:7px 13px;
+  }
+  .step-body .line-eq{
+    display:block;font-family:var(--serif);font-size:17px;
+    color:#332f27;background:#fbf7ee;border:1px solid #eadfc9;
+    border-radius:10px;padding:8px 12px;margin:9px 0;
+    overflow-x:auto;white-space:nowrap;
+  }
+  .think{
+    margin-top:12px;padding-top:11px;border-top:1px dashed #e3d7c2;
+    font-size:13.5px;color:#5d5548;
+  }
+  .think p{margin:0}
+  .think-tag{
+    display:inline-block;margin-right:5px;
+    font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:#8a5a00;background:#fbf0d7;border-radius:999px;padding:3px 7px;
+    vertical-align:1px;
+  }
+  .link-btn{
+    display:inline-block;margin-top:6px;padding:0;border:0;background:none;
+    color:var(--teal-deep);font:800 12.5px/1.4 var(--sans);
+    border-bottom:1.5px solid #a9d1c7;cursor:pointer;
+  }
+  .link-btn:hover{border-bottom-color:var(--teal)}
+  .think-a{
+    margin:8px 0 0;background:#f5fbf8;border-left:3px solid var(--teal);
+    border-radius:0 10px 10px 0;padding:9px 12px;color:#36574f;
+    font-size:13.5px;line-height:1.55;
+  }
+  .enter{animation:fadeUp .34s ease both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .derivation{
+    margin-top:14px;background:#fbf7ee;border:1px solid #eadfc9;
+    border-radius:16px;padding:12px 16px 14px;
+  }
+  .deriv-row{
+    display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;
+    padding:7px 0;border-bottom:1px dashed #e7dcc6;align-items:baseline;
+  }
+  .deriv-row:last-of-type{border-bottom:0}
+  .deriv-label{
+    font-size:9.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:#8b7e68;padding-top:2px;
+  }
+  .deriv-math{
+    font-family:var(--serif);font-size:16px;line-height:1.55;color:#332f27;
+    overflow-wrap:anywhere;
+  }
+  .deriv-math b{color:var(--teal-deep);font-weight:700}
+  .deriv-final{
+    display:flex;align-items:center;justify-content:center;gap:12px;
+    margin-top:10px;padding:8px 10px;
+    background:#fff;border:1px solid #e6d9c1;border-radius:12px;
+    font-family:var(--serif);font-size:26px;color:var(--ink);
+  }
+  .deriv-final .eq{font-size:.75em;color:#8a7b63}
+
+  .toolkit{
+    margin-top:14px;background:#f5fbf8;border:1px solid #d6e8e1;
+    border-radius:14px;padding:11px 15px 13px;
+  }
+  .toolkit summary{
+    cursor:pointer;font:800 13.5px/1.4 var(--sans);color:#185f54;
+  }
+  .toolkit summary::marker{color:var(--teal)}
+  .toolkit ul{
+    margin:9px 0 0;padding-left:20px;
+    font-family:var(--serif);font-size:17.5px;line-height:1.9;color:#333a35;
+  }
+  .toolkit li::marker{color:var(--teal)}
+  .toolkit p{margin:7px 0 0;font-size:12.5px;line-height:1.55;color:#5c6f68}
+
+  .step-nav{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin-top:16px;
+  }
+  .dots{display:flex;gap:6px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:50%;background:#ddd2bd;transition:background .2s,transform .2s}
+  .dot.on{background:var(--teal);transform:scale(1.35)}
+
+  /* ---------- quiz ---------- */
+  .quiz{margin:6px 0 78px}
+  .quiz-head{max-width:720px}
+  .quiz-head .eyebrow{margin-bottom:8px}
+  .quiz-head h2{
+    margin:0 0 9px;font-family:var(--serif);font-weight:600;
+    font-size:clamp(29px,3.6vw,42px);letter-spacing:-.02em;color:#26221a;
+  }
+  .quiz-head p{margin:0;color:#6b6254;font-size:15px;line-height:1.55}
+  .quiz-grid{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:14px;margin-top:22px;
+  }
+  .q-card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:17px 17px 16px;
+    display:flex;flex-direction:column;gap:10px;
+    box-shadow:var(--shadow);min-width:0;
+  }
+  .q-top{display:flex;align-items:center;gap:8px}
+  .q-num{
+    display:grid;place-items:center;width:25px;height:25px;border-radius:50%;
+    background:#f3e9d7;color:#7c6a4f;font-size:11.5px;font-weight:800;flex:none;
+  }
+  .q-card.solved .q-num{background:var(--teal-soft);color:var(--teal-deep)}
+  .q-text{margin:0;font-size:14.5px;line-height:1.5;font-weight:650;color:#3f3a31}
+  .q-input-row{display:flex;gap:7px;align-items:center}
+  .q-input-row input{
+    width:100%;min-width:0;
+    border:1.5px solid #d9cdb7;background:#fdfaf2;border-radius:12px;
+    padding:9px 11px;font:700 16px var(--serif);color:var(--ink);
+  }
+  .q-input-row input:focus-visible{outline:3px solid rgba(31,122,109,.2);border-color:var(--teal)}
+  .q-input-row input:disabled{opacity:.75;background:#f4f0e6}
+  .unit{font-size:12px;color:#7d7261;font-weight:800;flex:none}
+  .feedback{margin:0;font-size:12.5px;line-height:1.5;color:#6b6254;min-height:0}
+  .feedback.ok{color:#246b47}
+  .feedback.no{color:#a33f2c}
+  .feedback b{color:inherit}
+  .q-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+  .q-actions .link-btn{margin-top:0}
+  .opt-list{display:grid;gap:6px}
+  .opt{
+    width:100%;text-align:left;
+    border:1.5px solid #ddd0b9;background:#fdfaf2;border-radius:12px;
+    padding:9px 11px;font:700 12.5px/1.38 var(--sans);color:#4b4438;
+    cursor:pointer;transition:background .15s,border-color .15s,color .15s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--teal);background:#f4fbf8}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:var(--teal);background:#e8f6f0;color:#155e50}
+  .opt.wrong{border-color:#d99a87;background:#fff1ec;color:#a33f2c}
+  .quiz-foot{
+    display:flex;justify-content:space-between;align-items:center;
+    gap:12px;margin-top:16px;flex-wrap:wrap;
+  }
+  #score{margin:0;font-weight:800;color:var(--teal-deep);font-size:13.5px}
+  #score.done{color:var(--green)}
+
+  /* ---------- footer ---------- */
+  footer{
+    display:flex;justify-content:space-between;align-items:flex-start;
+    gap:14px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding:20px 0 42px;
+    color:#8a7d69;font-size:12px;line-height:1.55;
+  }
+  footer p{margin:0}
+  footer strong{color:#4d453a;font-family:var(--serif);font-size:14px}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:960px){
+    .quiz-grid{grid-template-columns:1fr}
+    .readout{grid-template-columns:1fr}
+    .formula-card{order:-1}
+    .step-btn{padding:7px 9px;font-size:11.5px}
+  }
+  @media (max-width:720px){
+    .page{padding:0 14px}
+    .hero{padding:34px 0 20px}
+    .hero-meta{margin-top:16px}
+    .stepper{margin-bottom:10px;padding:5px}
+    .step-btn .lab{display:none}
+    .step-btn{flex:1;padding:6px 4px}
+    .stage{grid-template-columns:minmax(0,1fr) 10px minmax(0,1fr);padding:6px;border-radius:20px}
+    .panel{padding:8px 4px 0;border-radius:14px}
+    .panel-title h2{font-size:10px;letter-spacing:.08em}
+    .panel-title .zh{display:block;margin-left:0;font-size:8.5px;line-height:1.2}
+    .panel-tag{display:none}
+    .figure{height:auto}
+    .figure text{font-size:20px;stroke-width:4.4px}
+    .figure .lab-theta{font-size:20px}
+    .figure .lab-amber{font-size:17px}
+    .figure .lab-muted{font-size:13px}
+    .figure #vLabel,
+    .figure #oLabel,
+    .figure #sectorV{display:none}
+    .figure #sectorA,
+    .figure #sectorB{font-size:15px}
+    .divider span{display:none}
+    .flat-note{top:42px;font-size:9.5px;padding:3px 7px}
+    .control-bar{padding:13px 14px 11px;border-radius:18px;gap:12px}
+    .control-actions{width:100%}
+    .control-actions .btn{flex:1}
+    .control-head output{font-size:23px}
+    .readout-main{padding:14px 14px 13px}
+    .eq-card{min-width:0}
+    .eq-card strong{font-size:21px}
+    .formula-card{padding:16px 17px}
+    .step-card{padding:17px 16px;border-radius:18px}
+    .step-body{font-size:14.5px}
+    .deriv-row{grid-template-columns:1fr;gap:1px;padding:6px 0}
+    .deriv-label{padding-top:0}
+    .deriv-math{font-size:15px}
+    .deriv-final{font-size:23px}
+    .step-nav .btn{padding:10px 14px}
+    .dots{display:none}
+    .quiz-grid{grid-template-columns:1fr;gap:12px}
+    .quiz{margin-bottom:56px}
+  }
+  @media (max-width:400px){
+    .eq-line{gap:6px}
+    .eq-sign{font-size:21px}
+    .ratio-row{grid-template-columns:54px minmax(0,1fr) 46px;gap:7px}
+    .ratio-name{font-size:13.5px}
+    .ratio-val{font-size:11.5px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{
+      animation-duration:.001ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:.001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#explorer">Skip to the explorer</a>
+<div class="page">
+
+  <header class="hero">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span> F3 Mathematics · 3B07 Circular Cones</p>
+    <h1>From <em>sector</em> to <em>cone</em></h1>
+    <p class="lede">
+      A cone’s curved surface is a <strong>sector</strong>. Change the sector’s angle θ,
+      and the cone’s base radius r has to follow. The two sides of
+      <span class="inline-formula">r/l = θ/360</span> are the same fraction of a full circle.
+    </p>
+    <div class="hero-meta">
+      <span class="pill"><strong>Self-study</strong></span>
+      <span class="pill ghost">About 8 minutes</span>
+      <span class="pill ghost">All lengths in cm</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="explorer" id="explorer" data-step="1" aria-label="Cone and sector explorer">
+
+      <nav class="stepper" aria-label="Lesson steps">
+        <button class="step-btn" type="button" data-step-btn="1" aria-current="step" aria-label="Step 1: Two shapes">
+          <span class="num">1</span><span class="lab">Two shapes</span>
+        </button>
+        <button class="step-btn" type="button" data-step-btn="2" aria-label="Step 2: The arc">
+          <span class="num">2</span><span class="lab">The arc</span>
+        </button>
+        <button class="step-btn" type="button" data-step-btn="3" aria-label="Step 3: The angle">
+          <span class="num">3</span><span class="lab">The angle</span>
+        </button>
+        <button class="step-btn" type="button" data-step-btn="4" aria-label="Step 4: The algebra">
+          <span class="num">4</span><span class="lab">The algebra</span>
+        </button>
+        <button class="step-btn" type="button" data-step-btn="5" aria-label="Step 5: Explore">
+          <span class="num">5</span><span class="lab">Explore</span>
+        </button>
+      </nav>
+
+      <div class="stage" id="stage">
+        <!-- CONE: visually on the RIGHT (CSS order) -->
+        <article class="panel cone-panel" aria-labelledby="coneTitle">
+          <header class="panel-head">
+            <div class="panel-title">
+              <span class="swatch coral" aria-hidden="true"></span>
+              <h2 id="coneTitle">Cone <span class="zh" lang="zh-Hant">圓錐</span></h2>
+            </div>
+            <span class="panel-tag">the solid</span>
+          </header>
+
+          <svg id="coneSvg" class="figure" viewBox="0 0 300 300" role="img"
+               aria-labelledby="coneSvgTitle coneSvgDesc">
+            <title id="coneSvgTitle">A cone with base radius r and slant height l</title>
+            <desc id="coneSvgDesc">The amber arc is the circumference of the circular base. The indigo edge is the slant height l.</desc>
+            <defs>
+              <linearGradient id="coneGrad" x1="0" y1="0" x2=".85" y2="1">
+                <stop offset="0" stop-color="#f6b7a5"/>
+                <stop offset=".55" stop-color="#ec8a70"/>
+                <stop offset="1" stop-color="#d9654d"/>
+              </linearGradient>
+              <radialGradient id="baseGrad" cx=".5" cy=".2" r=".9">
+                <stop offset="0" stop-color="#fbd9cd"/>
+                <stop offset="1" stop-color="#eab09f"/>
+              </radialGradient>
+            </defs>
+
+            <ellipse id="baseEllipse" cx="150" cy="207.55" rx="62.5" ry="21.25" fill="url(#baseGrad)"/>
+            <path id="coneBody" d="M 150 71.2 L 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55 Z"
+                  fill="url(#coneGrad)" stroke="#c95540" stroke-width="2.4" stroke-linejoin="round"/>
+            <path id="baseFront" class="hl-arc" d="M 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55"
+                  fill="none" stroke="#e29a2b" stroke-width="4" stroke-linecap="round"/>
+            <path id="baseBack" class="hl-arc" d="M 87.5 207.55 A 62.5 21.25 0 0 1 212.5 207.55"
+                  fill="none" stroke="#e29a2b" stroke-width="1.6" stroke-dasharray="5 5" opacity=".5"/>
+            <line id="radiusLine" class="hl-ratio" x1="150" y1="207.55" x2="212.5" y2="207.55"
+                  stroke="#b23f2c" stroke-width="2.4" stroke-linecap="round"/>
+            <line id="slantLine" class="hl-ratio" x1="150" y1="71.2" x2="87.5" y2="207.55"
+                  stroke="#3d55c7" stroke-width="3.2" stroke-linecap="round"/>
+
+            <circle id="apexDot" cx="150" cy="71.2" r="3" fill="#7d2f20"/>
+            <text id="vLabel" class="lab-ink" x="150" y="61.2" text-anchor="middle">V</text>
+            <text id="oLabel" class="lab-ink" x="141" y="213.55" text-anchor="end">O</text>
+            <text id="rLabel" class="lab-l" x="220.5" y="211.55" text-anchor="start" style="fill:#b23f2c">r = 5</text>
+            <text id="lLabel" class="lab-l" x="105.75" y="144.35" text-anchor="end">l = 12</text>
+            <text id="baseLabel" class="lab-amber" x="150" y="243.8" text-anchor="middle">2πr</text>
+          </svg>
+
+          <p class="flat-note" id="coneFlat" hidden>θ = 360° — flat disc</p>
+        </article>
+
+        <div class="divider" aria-hidden="true"><span>same paper</span></div>
+
+        <!-- SECTOR (the net): visually on the LEFT (CSS order) -->
+        <article class="panel sector-panel" aria-labelledby="sectorTitle">
+          <header class="panel-head">
+            <div class="panel-title">
+              <span class="swatch teal" aria-hidden="true"></span>
+              <h2 id="sectorTitle">Sector <span class="zh" lang="zh-Hant">扇形（展開圖）</span></h2>
+            </div>
+            <span class="panel-tag">the net</span>
+          </header>
+
+          <svg id="sectorSvg" class="figure" viewBox="0 0 300 300" role="img"
+               aria-labelledby="sectorSvgTitle sectorSvgDesc">
+            <title id="sectorSvgTitle">A sector of radius l and angle theta</title>
+            <desc id="sectorSvgDesc">The sector’s radius is the cone’s slant height l, and its arc AB becomes the base circle.</desc>
+            <defs>
+              <linearGradient id="sectorGrad" x1="0" y1="0" x2=".7" y2="1">
+                <stop offset="0" stop-color="#c9e9e1"/>
+                <stop offset="1" stop-color="#88c8ba"/>
+              </linearGradient>
+            </defs>
+
+            <circle id="sectorCircle" class="sector-fill" cx="150" cy="150" r="150" hidden/>
+            <path id="sectorFill" class="sector-fill"
+                  d="M 150 75 L 294.9 113.8 A 150 150 0 0 1 5.1 113.8 Z"/>
+            <path id="sectorEdgeA" class="edge" d="M 150 75 L 294.9 113.8"/>
+            <path id="sectorEdgeB" class="edge dashed" d="M 150 75 L 5.1 113.8"/>
+
+            <path id="sectorArc" class="arc-path hl-arc"
+                  d="M 294.9 113.8 A 150 150 0 0 1 5.1 113.8"/>
+            <circle id="sectorArcCircle" class="arc-path hl-arc" cx="150" cy="150" r="150"
+                    fill="none" hidden/>
+
+            <path id="angleArc" class="angle-arc" d="M 184.8 84.3 A 36 36 0 0 1 115.2 84.3"/>
+            <line id="seamLine" class="seam" x1="150" y1="150" x2="150" y2="0" hidden/>
+            <text id="seamLabel" class="lab-muted" x="162" y="34" text-anchor="start" hidden>seam</text>
+
+            <circle class="vertex-dot" cx="150" cy="75" r="2.6"/>
+            <text id="sectorV" class="lab-ink" x="150" y="61" text-anchor="middle">V</text>
+            <text id="sectorA" class="lab-ink" x="286.2" y="111.5" text-anchor="middle">A</text>
+            <text id="sectorB" class="lab-ink" x="13.8" y="111.5" text-anchor="middle">B</text>
+            <text id="sectorL1" class="lab-l" x="240.1" y="100.7" text-anchor="start">l</text>
+            <text id="sectorL2" class="lab-l" x="59.9" y="100.7" text-anchor="end">l</text>
+            <text id="sectorThetaLabel" class="lab-theta" x="150" y="132" text-anchor="middle">θ</text>
+            <text id="arcLabel" class="lab-amber" x="150" y="213" text-anchor="middle">arc AB</text>
+          </svg>
+        </article>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="swatch indigo"></i> indigo: l — slant height / sector radius</span>
+        <span><i class="swatch amber"></i> amber: arc AB = base circumference</span>
+        <span><i class="swatch coral"></i> coral: r — base radius</span>
+      </div>
+
+      <div class="control-bar">
+        <div class="control-slider">
+          <div class="control-head">
+            <label for="theta">Sector angle θ <span class="zh" lang="zh-Hant">圓心角</span></label>
+            <output id="thetaOut" for="theta">150°</output>
+          </div>
+          <input id="theta" type="range" min="15" max="360" step="1" value="150"
+                 aria-describedby="thetaHint">
+          <div class="ticks" aria-hidden="true">
+            <span>15°</span><span>90°</span><span>180°</span><span>270°</span><span>360°</span>
+          </div>
+          <p class="sr-only" id="thetaHint">Drag to change the sector angle. The cone and the base radius update.</p>
+        </div>
+        <div class="control-actions">
+          <button class="btn btn-coral" id="rollBtn" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.2v11.6L16 10 6 4.2Z" fill="currentColor"/></svg>
+            Roll it
+          </button>
+          <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="readout">
+        <div class="readout-main">
+          <div class="eq-head">
+            <span class="eq-kicker">Same length, written two ways</span>
+            <span class="check">✓ equal</span>
+          </div>
+          <div class="eq-line">
+            <div class="eq-card">
+              <span class="tag">arc AB</span>
+              <strong><span id="arcOut">31.42</span> cm</strong>
+              <small id="arcSub">(150/360) × 2π(12)</small>
+            </div>
+            <div class="eq-sign" aria-hidden="true">=</div>
+            <div class="eq-card">
+              <span class="tag">base circumference</span>
+              <strong><span id="circOut">31.42</span> cm</strong>
+              <small id="circSub">2π(5)</small>
+            </div>
+          </div>
+
+          <div class="meters">
+            <div class="ratio-row">
+              <span class="ratio-name">θ / 360°</span>
+              <div class="meter"><i id="meterTheta" style="width:41.7%"></i></div>
+              <span class="ratio-val" id="ratioTheta">0.417</span>
+            </div>
+            <div class="ratio-row">
+              <span class="ratio-name">r / l</span>
+              <div class="meter"><i id="meterR" class="coral" style="width:41.7%"></i></div>
+              <span class="ratio-val" id="ratioR">0.417</span>
+            </div>
+            <p class="ratio-note">The two bars always have the same length. That is the formula.</p>
+          </div>
+        </div>
+
+        <aside class="formula-card" aria-label="The relationship between the cone and the sector">
+          <p class="formula-kicker">The formula</p>
+          <div class="formula" role="math" aria-label="r over l equals theta over 360 degrees">
+            <span class="frac"><span class="num">r</span><span class="den">l</span></span>
+            <span class="eq" aria-hidden="true">=</span>
+            <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
+          </div>
+          <div class="subst" aria-hidden="true">
+            <span class="frac small"><span class="num" id="subR">5</span><span class="den" id="subL">12</span></span>
+            <span class="eq">=</span>
+            <span class="frac small"><span class="num" id="subT">150°</span><span class="den">360°</span></span>
+            <span class="eq">=</span>
+            <span class="val" id="subVal">0.417</span>
+          </div>
+          <p class="formula-note">r and l in the same units. θ in degrees.</p>
+        </aside>
+      </div>
+
+      <div class="step-card" id="stepCard">
+        <div class="step-top">
+          <span class="step-count" id="stepCount">Step 1 of 5</span>
+          <h2 id="stepTitle">A cone is a sector, rolled up</h2>
+        </div>
+
+        <div class="step-body" id="stepBody">
+          <p>Cut a cone along a slant edge and open it out. Its curved surface flattens into a <b>sector</b> — the shape on the left.</p>
+          <p>The paper does not stretch. So the sector’s radius is the cone’s <b>slant height l</b> <span class="zh" lang="zh-Hant">斜高</span>, and the sector’s <b>arc</b> becomes the cone’s <b>base circle</b>.</p>
+        </div>
+
+        <div class="think">
+          <p><span class="think-tag">Think first</span><span id="thinkQ">Which part of the sector becomes the base radius r?</span></p>
+          <button class="link-btn" id="revealBtn" type="button" aria-expanded="false" aria-controls="thinkA">Reveal</button>
+          <p class="think-a" id="thinkA" hidden></p>
+        </div>
+
+        <div class="derivation" id="derivation" hidden>
+          <div class="deriv-row">
+            <span class="deriv-label">arc AB</span>
+            <span class="deriv-math">= (θ/360) × 2πl = (<span id="dTheta1">150</span>/360) × 2π(<span id="dL1">12</span>) = <b><span id="dArc">31.42</span> cm</b></span>
+          </div>
+          <div class="deriv-row">
+            <span class="deriv-label">base circle</span>
+            <span class="deriv-math">= 2πr = 2π(<span id="dR">5</span>) = <b><span id="dCirc">31.42</span> cm</b></span>
+          </div>
+          <div class="deriv-row">
+            <span class="deriv-label">set equal</span>
+            <span class="deriv-math">(θ/360) × 2πl = 2πr</span>
+          </div>
+          <div class="deriv-row">
+            <span class="deriv-label">÷ 2πl</span>
+            <span class="deriv-math">θ/360 = r/l</span>
+          </div>
+          <div class="deriv-final" aria-label="r over l equals theta over 360">
+            <span class="frac"><span class="num">r</span><span class="den">l</span></span>
+            <span class="eq" aria-hidden="true">=</span>
+            <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
+          </div>
+        </div>
+
+        <div class="toolkit" id="toolkit" hidden>
+          <details>
+            <summary>Formula toolkit</summary>
+            <ul>
+              <li>r = l × θ/360</li>
+              <li>θ = 360 × r/l</li>
+              <li>l = 360 × r/θ</li>
+            </ul>
+            <p>Bonus for 3B07: the curved surface area is (θ/360)πl². Since θ/360 = r/l, this becomes <b>πrl</b>.</p>
+          </details>
+        </div>
+
+        <div class="step-nav">
+          <button class="btn btn-ghost" id="prevBtn" type="button" disabled>← Back</button>
+          <div class="dots" aria-hidden="true">
+            <span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+          <button class="btn btn-primary" id="nextBtn" type="button">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz" id="quiz" aria-labelledby="quizTitle">
+      <div class="quiz-head">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span> Check yourself</p>
+        <h2 id="quizTitle">Three quick questions</h2>
+        <p>No marks, no timer. If you are stuck, use the hint — then try the numbers on the stage.</p>
+      </div>
+
+      <div class="quiz-grid">
+        <article class="q-card" data-q="1">
+          <div class="q-top"><span class="q-num">1</span></div>
+          <p class="q-text">A sector of radius 12 cm has angle 150°. It is rolled into a cone. Find the base radius r.</p>
+          <form class="q-form" novalidate>
+            <div class="q-input-row">
+              <label class="sr-only" for="q1">Base radius r in centimetres</label>
+              <input id="q1" type="number" inputmode="decimal" step="0.1" placeholder="r = ?">
+              <span class="unit">cm</span>
+              <button class="btn btn-primary" type="submit">Check</button>
+            </div>
+          </form>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="q-actions">
+            <button class="link-btn reveal-answer" type="button" hidden>Show answer</button>
+            <button class="link-btn show-stage" type="button" hidden>Show on the stage</button>
+          </div>
+        </article>
+
+        <article class="q-card" data-q="2">
+          <div class="q-top"><span class="q-num">2</span></div>
+          <p class="q-text">A cone has base radius 3 cm and slant height 12 cm. What sector angle θ makes it?</p>
+          <form class="q-form" novalidate>
+            <div class="q-input-row">
+              <label class="sr-only" for="q2">Sector angle theta in degrees</label>
+              <input id="q2" type="number" inputmode="decimal" step="1" placeholder="θ = ?">
+              <span class="unit">°</span>
+              <button class="btn btn-primary" type="submit">Check</button>
+            </div>
+          </form>
+          <p class="feedback" aria-live="polite"></p>
+          <div class="q-actions">
+            <button class="link-btn reveal-answer" type="button" hidden>Show answer</button>
+            <button class="link-btn show-stage" type="button" hidden>Show on the stage</button>
+          </div>
+        </article>
+
+        <article class="q-card" data-q="3">
+          <div class="q-top"><span class="q-num">3</span></div>
+          <p class="q-text">The radius of the sector becomes which part of the cone?</p>
+          <div class="opt-list">
+            <button class="opt" type="button" data-opt="r">The base radius r</button>
+            <button class="opt" type="button" data-opt="l">The slant height l</button>
+            <button class="opt" type="button" data-opt="h">The perpendicular height h</button>
+          </div>
+          <p class="feedback" aria-live="polite"></p>
+        </article>
+      </div>
+
+      <div class="quiz-foot">
+        <p id="score" aria-live="polite">0 of 3 solved</p>
+        <button class="btn btn-ghost" id="quizReset" type="button">Reset questions</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>r/l = θ/360</strong><br>F3 · 3B07 Circular Cones · self-study</p>
+    <p>The numbers are exact. The picture is a diagram, not a scale drawing:<br>the sector is drawn flat, while the base circle is seen at an angle.</p>
+  </footer>
+</div>
+
+<noscript>
+  <p style="max-width:760px;margin:0 auto 40px;padding:14px 18px;background:#fff4e2;border:1px solid #eccf9c;border-radius:12px;font:600 14px/1.5 system-ui,sans-serif;color:#6b4706">
+    This page needs JavaScript to move the cone and the sector. Please enable JavaScript and reload.
+  </p>
+</noscript>
+
+<p class="sr-only" aria-live="polite" id="live"></p>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const DEG = Math.PI / 180;
+  const L_CM = 12;          // slant height, fixed in cm
+  const L_PX = 150;         // sector radius in SVG units
+  const CONE_L = 150;       // cone slant in SVG units
+  const S_CX = 150;         // sector centre (V) horizontally
+  const C_CX = 150, CONE_CY = 150; // cone centre inside its 300 x 300 box
+  const MIN_THETA = 15;
+
+  const state = { theta: 150, step: 1 };
+
+  const reduceMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const fmt = (n, d = 2) => {
+    if (!Number.isFinite(n)) return '—';
+    const s = n.toFixed(d).replace(/\.?0+$/, '');
+    return s === '' || s === '-0' ? '0' : s;
+  };
+  const fmtFixed = (n, d = 3) => (Number.isFinite(n) ? n.toFixed(d) : '—');
+  const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+
+  let liveTimer = null;
+  function announce(msg) {
+    const live = $('live');
+    clearTimeout(liveTimer);
+    live.textContent = '';
+    liveTimer = setTimeout(() => { live.textContent = msg; }, 40);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Geometry                                                          */
+  /* ------------------------------------------------------------------ */
+
+  // keep the sector's whole outline vertically centred in the 300 x 300 box
+  function sectorCenterY(theta) {
+    const half = clamp(theta, 0, 360) * DEG / 2;
+    const a1 = Math.PI / 2 - half;   // right-hand radius
+    if (theta <= 180) return 150 - L_PX / 2;          // fan opens downward from V
+    return 150 - (L_PX + L_PX * Math.sin(a1)) / 2;    // more than half: some paper is above V
+  }
+
+  function sectorPoints(theta) {
+    const half = clamp(theta, 0, 360) * DEG / 2;
+    const a1 = Math.PI / 2 - half;   // right-hand radius
+    const a2 = Math.PI / 2 + half;   // left-hand radius
+    const vy = sectorCenterY(theta);
+    return {
+      half, a1, a2, vy,
+      A: { x: S_CX + L_PX * Math.cos(a1), y: vy + L_PX * Math.sin(a1) },
+      B: { x: S_CX + L_PX * Math.cos(a2), y: vy + L_PX * Math.sin(a2) }
+    };
+  }
+
+  function renderSector(theta) {
+    const full = theta >= 359.5;
+    const { a1, a2, A, B, vy } = sectorPoints(theta);
+    const large = theta > 180 ? 1 : 0;
+
+    const show = (id, on) => $(id).toggleAttribute('hidden', !on);
+
+    show('sectorCircle', full);
+    show('sectorArcCircle', full);
+    show('sectorFill', !full);
+    show('sectorArc', !full);
+    show('sectorEdgeA', !full);
+    show('sectorEdgeB', !full);
+    show('angleArc', !full);
+    show('sectorThetaLabel', !full);
+    show('sectorA', !full);
+    show('sectorB', !full);
+    show('sectorL1', !full);
+    show('sectorL2', !full);
+    show('seamLine', full);
+    show('seamLabel', full);
+
+    const arcLabel = $('arcLabel');
+    arcLabel.textContent = full ? 'whole circle' : 'arc AB';
+    arcLabel.setAttribute('x', S_CX);
+    arcLabel.setAttribute('y', vy + L_PX - 12);
+    arcLabel.toggleAttribute('hidden', theta < 55);
+
+    $('sectorV').setAttribute('x', S_CX);
+    $('sectorV').setAttribute('y', vy - 14);
+
+    if (full) return;
+
+    const fillD = `M ${S_CX} ${vy} L ${A.x} ${A.y} A ${L_PX} ${L_PX} 0 ${large} 1 ${B.x} ${B.y} Z`;
+    $('sectorFill').setAttribute('d', fillD);
+    $('sectorEdgeA').setAttribute('d', `M ${S_CX} ${vy} L ${A.x} ${A.y}`);
+    $('sectorEdgeB').setAttribute('d', `M ${S_CX} ${vy} L ${B.x} ${B.y}`);
+    $('sectorArc').setAttribute('d', `M ${A.x} ${A.y} A ${L_PX} ${L_PX} 0 ${large} 1 ${B.x} ${B.y}`);
+
+    // small angle arc near V
+    const ar = 36;
+    const p1 = { x: S_CX + ar * Math.cos(a1), y: vy + ar * Math.sin(a1) };
+    const p2 = { x: S_CX + ar * Math.cos(a2), y: vy + ar * Math.sin(a2) };
+    $('angleArc').setAttribute('d', `M ${p1.x} ${p1.y} A ${ar} ${ar} 0 ${large} 1 ${p2.x} ${p2.y}`);
+    $('sectorThetaLabel').setAttribute('x', S_CX);
+    $('sectorThetaLabel').setAttribute('y', vy + 57);
+
+    // endpoint labels, nudged just inside the paper
+    const inset = .94;
+    $('sectorA').setAttribute('x', S_CX + (A.x - S_CX) * inset);
+    $('sectorA').setAttribute('y', vy + (A.y - vy) * inset);
+    $('sectorA').setAttribute('text-anchor', 'middle');
+    $('sectorB').setAttribute('x', S_CX + (B.x - S_CX) * inset);
+    $('sectorB').setAttribute('y', vy + (B.y - vy) * inset);
+    $('sectorB').setAttribute('text-anchor', 'middle');
+
+    // radius (l) labels, about 56% along each straight edge
+    const m1 = { x: S_CX + L_PX * .56 * Math.cos(a1), y: vy + L_PX * .56 * Math.sin(a1) };
+    const m2 = { x: S_CX + L_PX * .56 * Math.cos(a2), y: vy + L_PX * .56 * Math.sin(a2) };
+    $('sectorL1').setAttribute('x', m1.x + 9);
+    $('sectorL1').setAttribute('y', m1.y + 4);
+    $('sectorL2').setAttribute('x', m2.x - 9);
+    $('sectorL2').setAttribute('y', m2.y + 4);
+  }
+
+  function renderCone(frac) {
+    const rp = CONE_L * frac;
+    const h = Math.sqrt(Math.max(CONE_L * CONE_L - rp * rp, 0));
+    const ry = Math.max(rp * .34, 1.6);
+    // centre the whole outline (apex to bottom of the base ellipse) in the box
+    const baseY = CONE_CY + (Math.max(h, ry) - ry) / 2;
+    const apexY = baseY - h;
+    const left = C_CX - rp;
+    const right = C_CX + rp;
+
+    $('coneBody').setAttribute('d',
+      `M ${C_CX} ${apexY} L ${left} ${baseY} A ${rp} ${ry} 0 0 0 ${right} ${baseY} Z`);
+    $('baseEllipse').setAttribute('cy', baseY);
+    $('baseEllipse').setAttribute('rx', rp);
+    $('baseEllipse').setAttribute('ry', ry);
+    $('baseFront').setAttribute('d', `M ${left} ${baseY} A ${rp} ${ry} 0 0 0 ${right} ${baseY}`);
+    $('baseBack').setAttribute('d', `M ${left} ${baseY} A ${rp} ${ry} 0 0 1 ${right} ${baseY}`);
+
+    $('radiusLine').setAttribute('x1', C_CX);
+    $('radiusLine').setAttribute('y1', baseY);
+    $('radiusLine').setAttribute('x2', right);
+    $('radiusLine').setAttribute('y2', baseY);
+
+    $('slantLine').setAttribute('x1', C_CX);
+    $('slantLine').setAttribute('y1', apexY);
+    $('slantLine').setAttribute('x2', left);
+    $('slantLine').setAttribute('y2', baseY);
+
+    $('apexDot').setAttribute('cx', C_CX);
+    $('apexDot').setAttribute('cy', apexY);
+
+    $('vLabel').setAttribute('x', C_CX);
+    $('vLabel').setAttribute('y', apexY - 10);
+    $('oLabel').setAttribute('x', C_CX - 9);
+    $('oLabel').setAttribute('y', baseY + 6);
+    const rOutside = rp < 85;
+    $('rLabel').setAttribute('x', rOutside ? right + 8 : C_CX + rp * .60);
+    $('rLabel').setAttribute('y', rOutside ? baseY + 4 : baseY - 13);
+    $('rLabel').setAttribute('text-anchor', rOutside ? 'start' : 'middle');
+    $('lLabel').setAttribute('x', C_CX - rp / 2 - 13);
+    $('lLabel').setAttribute('y', (apexY + baseY) / 2 + 5);
+    $('baseLabel').setAttribute('x', C_CX);
+    $('baseLabel').setAttribute('y', baseY + ry + 15);
+
+    const flat = h < 6;
+    $('coneSvg').classList.toggle('is-flat', flat);
+    $('coneFlat').hidden = !flat;
+    $('vLabel').toggleAttribute('hidden', flat);
+    $('oLabel').toggleAttribute('hidden', flat || rp < 20);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Readout                                                           */
+  /* ------------------------------------------------------------------ */
+
+  function render() {
+    const theta = state.theta;
+    const frac = theta / 360;
+    const r = L_CM * frac;
+    const arc = frac * 2 * Math.PI * L_CM;
+    const circ = 2 * Math.PI * r;
+
+    $('thetaOut').textContent = `${theta}°`;
+    $('theta').style.setProperty('--p', `${((theta - MIN_THETA) / (360 - MIN_THETA)) * 100}%`);
+    $('theta').setAttribute('aria-valuetext', `${theta} degrees`);
+
+    $('arcOut').textContent = fmt(arc, 2);
+    $('circOut').textContent = fmt(circ, 2);
+    $('arcSub').textContent = `(${theta}/360) × 2π(${L_CM})`;
+    $('circSub').textContent = `2π(${fmt(r, 2)})`;
+
+    $('meterTheta').style.width = `${frac * 100}%`;
+    $('meterR').style.width = `${frac * 100}%`;
+    $('ratioTheta').textContent = fmtFixed(frac, 3);
+    $('ratioR').textContent = fmtFixed(r / L_CM, 3);
+
+    $('subR').textContent = fmt(r, 2);
+    $('subL').textContent = String(L_CM);
+    $('subT').textContent = `${theta}°`;
+    $('subVal').textContent = fmtFixed(frac, 3);
+
+    // live derivation numbers
+    $('dTheta1').textContent = String(theta);
+    $('dL1').textContent = String(L_CM);
+    $('dArc').textContent = fmt(arc, 2);
+    $('dR').textContent = fmt(r, 2);
+    $('dCirc').textContent = fmt(circ, 2);
+
+    // svg labels
+    $('rLabel').textContent = `r = ${fmt(r, 2)}`;
+    $('lLabel').textContent = `l = ${L_CM}`;
+
+    renderCone(frac);
+    renderSector(theta);
+    updatePresets();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Steps                                                             */
+  /* ------------------------------------------------------------------ */
+
+  const STEPS = [
+    {
+      title: 'A cone is a sector, rolled up',
+      body: `<p>Cut a cone along a slant edge and open it out. Its curved surface flattens into a <b>sector</b> — the shape on the left.</p>
+             <p>The paper does not stretch. So the sector’s radius is the cone’s <b>slant height l</b> <span class="zh" lang="zh-Hant">斜高</span>, and the sector’s <b>arc</b> becomes the cone’s <b>base circle</b>.</p>`,
+      think: 'Which part of the sector becomes the base radius r?',
+      answer: 'Trick question: no straight edge does. The <b>arc</b> becomes the base circle, and its length equals the circumference 2πr. The straight edge of length l becomes the slant edge, not r.'
+    },
+    {
+      title: 'The arc wraps around the base',
+      body: `<p>Roll the sector up and the two straight edges meet. The arc AB has to close into the base circle.</p>
+             <p>So the arc length and the base circumference are the same length:</p>
+             <div class="mini-eq">arc AB = 2πr</div>
+             <p>Press <b>Roll it</b> to watch the sector map onto the cone.</p>`,
+      think: 'If the arc were longer than 2πr, what would happen when you roll it?',
+      answer: 'The paper would overlap, or it would not close. A cone needs the arc and the base circle to match exactly.'
+    },
+    {
+      title: 'Change the angle, and r follows',
+      body: `<p>Keep the paper the same size: l stays 12 cm. Now drag θ.</p>
+             <p>A wider sector means a longer arc, so r must grow to keep arc = 2πr. A narrower sector means a smaller r.</p>
+             <p>The two bars below track <b>θ/360</b> and <b>r/l</b>. They never separate.</p>`,
+      think: 'Drag θ all the way to 360°. What happens to the cone?',
+      answer: 'r becomes equal to l, so the cone flattens to a disc. θ = 360° is the limiting case — not a real cone.'
+    },
+    {
+      title: 'The algebra is just the same length twice',
+      body: `<p>The same length, written in two different ways:</p>
+             <span class="line-eq">arc AB = (θ/360) × 2πl &nbsp;&nbsp;and&nbsp;&nbsp; base circumference = 2πr</span>
+             <p>Set the two expressions equal, then divide both sides by 2πl. The 2π cancels, and l cancels on the left.</p>`,
+      think: 'Why does the 360 stay in the formula?',
+      answer: 'θ/360 is the fraction of a full turn you keep. It is not a unit conversion — it is the fraction of the circle that becomes the curved surface.'
+    },
+    {
+      title: 'Try it yourself',
+      body: `<p>Drag θ, then try the presets below. Watch r, the arc, and the two bars.</p>
+             <p>At 360° the cone is flat. At 90° the sector is a quarter circle, so r is one quarter of l. The ratio tells you how much of the full circle you have.</p>`,
+      think: 'If l doubled and θ stayed the same, what would happen to r?',
+      answer: 'r would double too. The ratio r/l is unchanged — scale the paper and the cone scales with it.'
+    }
+  ];
+
+  function setStep(n) {
+    state.step = clamp(n, 1, 5);
+    const step = STEPS[state.step - 1];
+
+    $('explorer').dataset.step = String(state.step);
+    $('stepCount').textContent = `Step ${state.step} of 5`;
+    $('stepTitle').textContent = step.title;
+    $('stepBody').innerHTML = step.body;
+    $('thinkQ').textContent = step.think;
+    $('thinkA').innerHTML = step.answer;
+    $('thinkA').hidden = true;
+    $('revealBtn').textContent = 'Reveal';
+    $('revealBtn').setAttribute('aria-expanded', 'false');
+
+    $('derivation').hidden = state.step !== 4;
+    $('toolkit').hidden = state.step !== 5;
+
+    $('prevBtn').disabled = state.step === 1;
+    $('nextBtn').textContent = state.step === 5 ? 'Check yourself →' : 'Next →';
+
+    document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+      const btnStep = Number(btn.dataset.stepBtn);
+      btn.classList.toggle('done', btnStep < state.step);
+      if (btnStep === state.step) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
+    });
+
+    document.querySelectorAll('.dots .dot').forEach((dot, i) => {
+      dot.classList.toggle('on', i === state.step - 1);
+    });
+
+    updatePresets();
+
+    const body = $('stepBody');
+    body.classList.remove('enter');
+    void body.offsetWidth;
+    body.classList.add('enter');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /*  Controls                                                          */
+  /* ------------------------------------------------------------------ */
+
+  const thetaInput = $('theta');
+
+  thetaInput.addEventListener('input', () => {
+    state.theta = Number(thetaInput.value);
+    render();
+  });
+
+  document.querySelectorAll('[data-step-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => setStep(Number(btn.dataset.stepBtn)));
+  });
+
+  $('prevBtn').addEventListener('click', () => setStep(state.step - 1));
+  $('nextBtn').addEventListener('click', () => {
+    if (state.step === 5) {
+      $('quiz').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+    } else {
+      setStep(state.step + 1);
+    }
+  });
+
+  $('revealBtn').addEventListener('click', () => {
+    const open = $('thinkA').hidden;
+    $('thinkA').hidden = !open;
+    $('revealBtn').textContent = open ? 'Hide' : 'Reveal';
+    $('revealBtn').setAttribute('aria-expanded', String(open));
+  });
+
+  const presets = [
+    { value: 90, label: 'Quarter · 90°' },
+    { value: 180, label: 'Half · 180°' },
+    { value: 360, label: 'Full · 360°' }
+  ];
+
+  function buildPresets() {
+    const host = document.createElement('div');
+    host.className = 'preset-row';
+    host.id = 'presetRow';
+    presets.forEach((p) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'preset';
+      b.dataset.preset = String(p.value);
+      b.textContent = p.label;
+      b.addEventListener('click', () => {
+        state.theta = p.value;
+        thetaInput.value = String(p.value);
+        render();
+        announce(`θ set to ${p.value} degrees.`);
+      });
+      host.appendChild(b);
+    });
+    // place the presets under the step body, only visible on step 5
+    $('stepBody').insertAdjacentElement('afterend', host);
+  }
+
+  function updatePresets() {
+    const row = $('presetRow');
+    if (!row) return;
+    row.hidden = state.step !== 5;
+    row.querySelectorAll('.preset').forEach((b) => {
+      b.classList.toggle('is-on', Number(b.dataset.preset) === state.theta);
+    });
+  }
+
+  $('resetBtn').addEventListener('click', () => {
+    state.theta = 150;
+    thetaInput.value = '150';
+    render();
+    announce('Angle reset to 150 degrees.');
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Roll animation                                                    */
+  /* ------------------------------------------------------------------ */
+
+  let rolling = false;
+
+  function rollIt() {
+    if (rolling) return;
+    rolling = true;
+
+    const stage = $('stage');
+    const sectorSvg = $('sectorSvg');
+    const coneSvg = $('coneSvg');
+
+    if (reduceMotion()) {
+      stage.classList.add('roll-highlight');
+      announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
+      setTimeout(() => {
+        stage.classList.remove('roll-highlight');
+        rolling = false;
+      }, 1300);
+      return;
+    }
+
+    const sRect = sectorSvg.getBoundingClientRect();
+    const cRect = coneSvg.getBoundingClientRect();
+    const stRect = stage.getBoundingClientRect();
+
+    const ghost = sectorSvg.cloneNode(true);
+    ghost.removeAttribute('id');
+    ghost.setAttribute('aria-hidden', 'true');
+    ghost.classList.add('roll-ghost');
+    Object.assign(ghost.style, {
+      position: 'absolute',
+      left: `${sRect.left - stRect.left}px`,
+      top: `${sRect.top - stRect.top}px`,
+      width: `${sRect.width}px`,
+      height: `${sRect.height}px`,
+      margin: '0',
+      pointerEvents: 'none',
+      zIndex: '20',
+      filter: 'drop-shadow(0 12px 18px rgba(40,70,60,.18))'
+    });
+    stage.appendChild(ghost);
+
+    if (typeof ghost.animate !== 'function') {
+      ghost.remove();
+      rolling = false;
+      announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
+      return;
+    }
+
+    const dx = (cRect.left + cRect.width / 2) - (sRect.left + sRect.width / 2);
+    const dy = (cRect.top + cRect.height / 2) - (sRect.top + sRect.height / 2);
+    const targetScale = Math.max(.34, Math.min(cRect.width / sRect.width, cRect.height / sRect.height) * .58);
+
+    const flight = ghost.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: .96, offset: 0 },
+      { transform: `translate(${dx * .52}px, ${dy * .52 - 26}px) scale(${(1 + targetScale) / 2}) rotate(-8deg)`, opacity: .82, offset: .55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${targetScale}) rotate(-13deg)`, opacity: 0, offset: 1 }
+    ], {
+      duration: 1250,
+      easing: 'cubic-bezier(.38,0,.22,1)',
+      fill: 'forwards'
+    });
+
+    coneSvg.animate([
+      { filter: 'brightness(1)' },
+      { filter: 'brightness(1.16)' },
+      { filter: 'brightness(1)' }
+    ], { duration: 1250, easing: 'ease-in-out' });
+
+    const baseGlow = coneSvg.animate([
+      { filter: 'drop-shadow(0 0 0 rgba(226,154,43,0))' },
+      { filter: 'drop-shadow(0 0 7px rgba(226,154,43,.9))' },
+      { filter: 'drop-shadow(0 0 0 rgba(226,154,43,0))' }
+    ], { duration: 1250, easing: 'ease-in-out', delay: 420 });
+
+    let cleaned = false;
+    const cleanup = (say) => {
+      if (cleaned) return;
+      cleaned = true;
+      ghost.remove();
+      rolling = false;
+      if (say) announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
+    };
+    flight.onfinish = () => cleanup(true);
+    flight.oncancel = () => cleanup(false);
+    // a safety net for a paused/background tab: never leave the copy behind
+    setTimeout(() => cleanup(true), 2400);
+    // keep the glow animation referenced
+    void baseGlow;
+  }
+
+  $('rollBtn').addEventListener('click', rollIt);
+
+  /* ------------------------------------------------------------------ */
+  /*  Quiz                                                              */
+  /* ------------------------------------------------------------------ */
+
+  const quizState = { solved: new Set() };
+
+  const QUIZ = {
+    1: {
+      answer: 5,
+      tolerance: .05,
+      hint: 'Use arc = (θ/360) × 2πl, and set it equal to 2πr. The 2π cancels.',
+      explain: 'r = l × θ/360 = 12 × 150/360 = 5 cm.',
+      theta: 150
+    },
+    2: {
+      answer: 90,
+      tolerance: .5,
+      hint: 'Start from r/l = θ/360 and multiply both sides by 360.',
+      explain: 'θ = 360 × r/l = 360 × 3/12 = 90°.',
+      theta: 90
+    }
+  };
+
+  function updateScore() {
+    const n = quizState.solved.size;
+    const score = $('score');
+    if (n === 3) {
+      score.textContent = 'All 3 solved — nice work.';
+      score.classList.add('done');
+    } else {
+      score.textContent = `${n} of 3 solved`;
+      score.classList.remove('done');
+    }
+  }
+
+  function solve(q) {
+    quizState.solved.add(q);
+    const card = document.querySelector(`.q-card[data-q="${q}"]`);
+    if (card) card.classList.add('solved');
+    updateScore();
+  }
+
+  document.querySelectorAll('.q-form').forEach((form) => {
+    const card = form.closest('.q-card');
+    const q = Number(card.dataset.q);
+    const data = QUIZ[q];
+    const input = form.querySelector('input');
+    const feedback = card.querySelector('.feedback');
+    const submit = form.querySelector('button[type="submit"]');
+    const reveal = card.querySelector('.reveal-answer');
+    const showStage = card.querySelector('.show-stage');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (card.dataset.solved) return;
+
+      const value = Number.parseFloat(input.value);
+      if (!Number.isFinite(value)) {
+        feedback.className = 'feedback no';
+        feedback.textContent = 'Type a number first.';
+        return;
+      }
+
+      if (Math.abs(value - data.answer) <= data.tolerance) {
+        card.dataset.solved = 'correct';
+        feedback.className = 'feedback ok';
+        feedback.innerHTML = `✓ Correct. ${data.explain}`;
+        input.disabled = true;
+        submit.disabled = true;
+        reveal.hidden = true;
+        showStage.hidden = false;
+        solve(q);
+        announce(`Question ${q} correct.`);
+      } else {
+        feedback.className = 'feedback no';
+        feedback.innerHTML = `Not yet. ${data.hint}`;
+        reveal.hidden = false;
+      }
+    });
+
+    reveal.addEventListener('click', () => {
+      if (card.dataset.solved === 'correct') return;
+      card.dataset.solved = 'revealed';
+      input.value = String(data.answer);
+      input.disabled = true;
+      submit.disabled = true;
+      feedback.className = 'feedback no';
+      feedback.innerHTML = `Answer: <b>${data.answer}${q === 1 ? ' cm' : '°'}</b>. ${data.explain}`;
+      reveal.hidden = true;
+      showStage.hidden = false;
+    });
+
+    showStage.addEventListener('click', () => {
+      state.theta = data.theta;
+      thetaInput.value = String(data.theta);
+      render();
+      setStep(5);
+      $('explorer').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
+      const stage = $('stage');
+      stage.classList.remove('flash');
+      void stage.offsetWidth;
+      stage.classList.add('flash');
+      setTimeout(() => stage.classList.remove('flash'), 1500);
+      announce(`Stage set to θ = ${data.theta} degrees.`);
+    });
+  });
+
+  // Q3: the sector's radius becomes the slant height l
+  const q3card = document.querySelector('.q-card[data-q="3"]');
+  const q3feedback = q3card.querySelector('.feedback');
+  q3card.querySelectorAll('.opt').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (q3card.dataset.solved === 'correct') return;
+      q3card.querySelectorAll('.opt').forEach((b) => b.classList.remove('wrong'));
+      if (btn.dataset.opt === 'l') {
+        q3card.dataset.solved = 'correct';
+        btn.classList.add('correct');
+        q3feedback.className = 'feedback ok';
+        q3feedback.innerHTML = '✓ Correct. The sector’s radius is the slant height l. The base radius r comes from the arc, not from the radius.';
+        q3card.querySelectorAll('.opt').forEach((b) => { b.disabled = true; });
+        q3card.classList.add('solved');
+        solve(3);
+        announce('Question 3 correct.');
+      } else {
+        btn.classList.add('wrong');
+        q3feedback.className = 'feedback no';
+        q3feedback.textContent = 'Not quite. The straight edges of the sector become the slant edges of the cone.';
+      }
+    });
+  });
+
+  $('quizReset').addEventListener('click', () => {
+    quizState.solved.clear();
+    document.querySelectorAll('.q-card').forEach((card) => {
+      delete card.dataset.solved;
+      card.classList.remove('solved');
+      card.querySelectorAll('input').forEach((i) => {
+        i.value = '';
+        i.disabled = false;
+      });
+      card.querySelectorAll('button').forEach((b) => {
+        b.disabled = false;
+        if (b.classList.contains('reveal-answer') || b.classList.contains('show-stage')) {
+          b.hidden = true;
+        }
+      });
+      const fb = card.querySelector('.feedback');
+      if (fb) {
+        fb.textContent = '';
+        fb.className = 'feedback';
+      }
+      card.querySelectorAll('.opt').forEach((o) => o.classList.remove('correct', 'wrong'));
+    });
+    updateScore();
+    announce('Questions reset.');
+  });
+
+  /* ------------------------------------------------------------------ */
+  /*  Init                                                              */
+  /* ------------------------------------------------------------------ */
+
+  buildPresets();
+  render();
+  setStep(1);
+  updateScore();
+})();
+</script>
+</body>
+</html>
