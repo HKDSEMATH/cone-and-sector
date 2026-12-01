@@ -225,8 +225,23 @@
   #explorer[data-step="4"] .stage{filter:saturate(.72);opacity:.7}
   #explorer[data-step="4"] .divider span{opacity:.5}
   .stage.roll-highlight .hl-arc{stroke-width:5;filter:drop-shadow(0 0 6px rgba(226,154,43,.9))}
-  .stage.roll-highlight .cone-panel,
-  .stage.roll-highlight .sector-panel{border-color:#e3bd74;box-shadow:inset 0 0 0 2px #f0d49b}
+  .stage.roll-phase-1 .sector-panel,
+  .stage.roll-phase-3 .cone-panel{
+    border-color:#e3bd74;
+    box-shadow:0 0 0 3px #e3bd74, inset 0 0 0 2px #f0d49b;
+  }
+  .stage.roll-phase-1 .cone-panel,
+  .stage.roll-phase-3 .sector-panel{opacity:.5}
+  .stage.roll-phase-2 .cone-panel,
+  .stage.roll-phase-2 .sector-panel{opacity:.9;border-color:#e3bd74}
+  .roll-caption{
+    position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    z-index:8;margin:0;padding:8px 14px;border-radius:999px;
+    background:rgba(35,38,46,.95);color:#fffdf8;
+    font:700 12.5px/1.35 var(--sans);letter-spacing:.01em;
+    text-align:center;max-width:calc(100% - 28px);
+    box-shadow:0 10px 24px -14px rgba(0,0,0,.65);
+  }
 
   /* ---------- legend ---------- */
   .legend{
@@ -827,6 +842,8 @@
             <text id="arcLabel" class="lab-amber" x="150" y="213" text-anchor="middle">arc AB</text>
           </svg>
         </article>
+
+        <p class="roll-caption" id="rollCaption" hidden aria-live="polite"></p>
       </div>
 
       <div class="legend" aria-hidden="true">
@@ -1429,17 +1446,32 @@
     if (rolling) return;
     rolling = true;
 
+    const rollBtn = $('rollBtn');
+    rollBtn.disabled = true;
+
     const stage = $('stage');
     const sectorSvg = $('sectorSvg');
     const coneSvg = $('coneSvg');
 
     if (reduceMotion()) {
+      const cap = $('rollCaption');
+      const phase = (n, text) => {
+        stage.classList.remove('roll-phase-1', 'roll-phase-2', 'roll-phase-3');
+        stage.classList.add(`roll-phase-${n}`);
+        cap.textContent = text;
+        cap.hidden = false;
+      };
       stage.classList.add('roll-highlight');
-      announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
+      phase(1, '1 · The sector is the curved surface');
+      setTimeout(() => phase(2, '2 · The arc becomes the base circle'), 700);
+      setTimeout(() => phase(3, '3 · Same paper, now a cone'), 1500);
       setTimeout(() => {
-        stage.classList.remove('roll-highlight');
+        stage.classList.remove('roll-highlight', 'roll-phase-1', 'roll-phase-2', 'roll-phase-3');
+        cap.hidden = true;
+        cap.textContent = '';
         rolling = false;
-      }, 1300);
+        rollBtn.disabled = false;
+      }, 2300);
       return;
     }
 
@@ -1467,6 +1499,7 @@
     if (typeof ghost.animate !== 'function') {
       ghost.remove();
       rolling = false;
+      rollBtn.disabled = false;
       announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
       return;
     }
@@ -1503,6 +1536,7 @@
       cleaned = true;
       ghost.remove();
       rolling = false;
+      rollBtn.disabled = false;
       if (say) announce('The sector becomes the curved surface. Arc AB becomes the base circle.');
     };
     flight.onfinish = () => cleanup(true);
