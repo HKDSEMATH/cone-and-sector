@@ -156,6 +156,10 @@
   .swatch.teal{background:var(--teal)}
   .swatch.indigo{background:var(--indigo)}
   .swatch.amber{background:var(--amber-bright)}
+  .swatch.dotted{
+    width:14px;height:2px;border-radius:0;background:transparent;
+    border-top:2px dotted #2f2c26;
+  }
   .zh{
     font-size:.82em;font-weight:600;letter-spacing:0;text-transform:none;
     color:#8b7d68;margin-left:4px;
@@ -184,6 +188,10 @@
   .edge{fill:none;stroke:var(--indigo);stroke-width:3;stroke-linecap:round}
   .edge.dashed{stroke-dasharray:6 6;stroke-width:2.3;opacity:.9}
   .arc-path{fill:none;stroke:var(--amber-bright);stroke-width:4;stroke-linecap:round}
+  .hidden-rim{
+    fill:none;stroke:#2f2c26;stroke-width:2.2;
+    stroke-linecap:round;stroke-dasharray:.1 5.2;opacity:.85;
+  }
   .angle-arc{fill:none;stroke:#0f5f55;stroke-width:2.1;stroke-dasharray:3 4;opacity:.85}
   .sector-fill{fill:url(#sectorGrad);stroke:#1b6d62;stroke-width:2.4}
   .is-flat #coneBody{opacity:.3}
@@ -742,15 +750,19 @@
                 <stop offset="0" stop-color="#fbd9cd"/>
                 <stop offset="1" stop-color="#eab09f"/>
               </radialGradient>
+              <filter id="softShadow" x="-45%" y="-70%" width="190%" height="240%">
+                <feGaussianBlur stdDeviation="4"/>
+              </filter>
             </defs>
 
+            <ellipse id="coneShadow" cx="150" cy="226.7" rx="65.6" ry="20.2"
+                     fill="#5a2d22" opacity=".16" filter="url(#softShadow)"/>
             <ellipse id="baseEllipse" cx="150" cy="207.55" rx="62.5" ry="21.25" fill="url(#baseGrad)"/>
             <path id="coneBody" d="M 150 71.2 L 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55 Z"
                   fill="url(#coneGrad)" stroke="#c95540" stroke-width="2.4" stroke-linejoin="round"/>
             <path id="baseFront" class="hl-arc" d="M 87.5 207.55 A 62.5 21.25 0 0 0 212.5 207.55"
                   fill="none" stroke="#e29a2b" stroke-width="4" stroke-linecap="round"/>
-            <path id="baseBack" class="hl-arc" d="M 87.5 207.55 A 62.5 21.25 0 0 1 212.5 207.55"
-                  fill="none" stroke="#e29a2b" stroke-width="1.6" stroke-dasharray="5 5" opacity=".5"/>
+            <path id="baseBack" class="hidden-rim" d="M 87.5 207.55 A 62.5 21.25 0 0 1 212.5 207.55"/>
             <line id="radiusLine" class="hl-ratio" x1="150" y1="207.55" x2="212.5" y2="207.55"
                   stroke="#b23f2c" stroke-width="2.4" stroke-linecap="round"/>
             <line id="slantLine" class="hl-ratio" x1="150" y1="71.2" x2="87.5" y2="207.55"
@@ -821,6 +833,7 @@
         <span><i class="swatch indigo"></i> indigo: l — slant height / sector radius</span>
         <span><i class="swatch amber"></i> amber: arc AB = base circumference</span>
         <span><i class="swatch coral"></i> coral: r — base radius</span>
+        <span><i class="swatch dotted"></i> black dotted: hidden back edge</span>
       </div>
 
       <div class="control-bar">
@@ -1160,6 +1173,10 @@
     $('baseEllipse').setAttribute('cy', baseY);
     $('baseEllipse').setAttribute('rx', rp);
     $('baseEllipse').setAttribute('ry', ry);
+    $('coneShadow').setAttribute('cx', C_CX);
+    $('coneShadow').setAttribute('cy', baseY + ry * .9);
+    $('coneShadow').setAttribute('rx', rp * 1.05);
+    $('coneShadow').setAttribute('ry', ry * .95);
     $('baseFront').setAttribute('d', `M ${left} ${baseY} A ${rp} ${ry} 0 0 0 ${right} ${baseY}`);
     $('baseBack').setAttribute('d', `M ${left} ${baseY} A ${rp} ${ry} 0 0 1 ${right} ${baseY}`);
 
