@@ -682,6 +682,23 @@
   <main>
     <section class="explorer" id="explorer" data-step="1" aria-label="Cone and sector explorer">
 
+      <aside class="formula-card banner" aria-label="The relationship between the cone and the sector">
+        <p class="formula-kicker">The formula</p>
+        <div class="formula" role="math" aria-label="r over l equals theta over 360 degrees">
+          <span class="frac"><span class="num">r</span><span class="den">l</span></span>
+          <span class="eq" aria-hidden="true">=</span>
+          <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
+        </div>
+        <div class="subst" aria-hidden="true">
+          <span class="frac small"><span class="num" id="subR">5</span><span class="den" id="subL">12</span></span>
+          <span class="eq">=</span>
+          <span class="frac small"><span class="num" id="subT">150°</span><span class="den">360°</span></span>
+          <span class="eq">=</span>
+          <span class="val" id="subVal">0.417</span>
+        </div>
+        <p class="formula-note">r and l in the same units. θ in degrees.</p>
+      </aside>
+
       <nav class="stepper" aria-label="Lesson steps">
         <button class="step-btn" type="button" data-step-btn="1" aria-current="step" aria-label="Step 1: Two shapes">
           <span class="num">1</span><span class="lab">Two shapes</span>
@@ -699,23 +716,6 @@
           <span class="num">5</span><span class="lab">Explore</span>
         </button>
       </nav>
-
-      <aside class="formula-card banner" aria-label="The relationship between the cone and the sector">
-        <p class="formula-kicker">The formula</p>
-        <div class="formula" role="math" aria-label="r over l equals theta over 360 degrees">
-          <span class="frac"><span class="num">r</span><span class="den">l</span></span>
-          <span class="eq" aria-hidden="true">=</span>
-          <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
-        </div>
-        <div class="subst" aria-hidden="true">
-          <span class="frac small"><span class="num" id="subR">5</span><span class="den" id="subL">12</span></span>
-          <span class="eq">=</span>
-          <span class="frac small"><span class="num" id="subT">150°</span><span class="den">360°</span></span>
-          <span class="eq">=</span>
-          <span class="val" id="subVal">0.417</span>
-        </div>
-        <p class="formula-note">r and l in the same units. θ in degrees.</p>
-      </aside>
 
       <div class="stage" id="stage">
         <!-- CONE: visually on the RIGHT (CSS order) -->
