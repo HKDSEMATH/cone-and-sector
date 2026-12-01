@@ -302,10 +302,7 @@
   .preset.is-on{background:var(--teal);border-color:var(--teal);color:#fff}
 
   /* ---------- readout ---------- */
-  .readout{
-    display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
-    gap:14px;margin-top:14px;
-  }
+  .readout{display:block;margin-top:14px}
   .readout-main{
     background:var(--card);border:1px solid var(--line);
     border-radius:var(--radius);padding:16px 18px 15px;box-shadow:var(--shadow);
@@ -404,6 +401,14 @@
   .formula-note{
     margin:10px 0 0;font-size:11.5px;line-height:1.45;
     color:#a99c85;position:relative;z-index:1;
+  }
+  .formula-card.banner{
+    flex-direction:row;align-items:center;flex-wrap:wrap;
+    gap:8px 24px;padding:13px 22px;margin-bottom:14px;
+  }
+  .formula-card.banner .formula{margin:0;font-size:clamp(30px,3.2vw,40px)}
+  .formula-card.banner .formula-note{
+    margin:0;flex:1 1 240px;max-width:420px;
   }
 
   /* ---------- step card ---------- */
@@ -588,8 +593,6 @@
   /* ---------- responsive ---------- */
   @media (max-width:960px){
     .quiz-grid{grid-template-columns:1fr}
-    .readout{grid-template-columns:1fr}
-    .formula-card{order:-1}
     .step-btn{padding:7px 9px;font-size:11.5px}
   }
   @media (max-width:720px){
@@ -624,6 +627,11 @@
     .eq-card{min-width:0}
     .eq-card strong{font-size:21px}
     .formula-card{padding:16px 17px}
+    .formula-card.banner{
+      flex-direction:column;align-items:flex-start;gap:6px;
+      padding:13px 16px;margin-bottom:10px;
+    }
+    .formula-card.banner .formula-note{flex:none;max-width:none}
     .step-card{padding:17px 16px;border-radius:18px}
     .step-body{font-size:14.5px}
     .deriv-row{grid-template-columns:1fr;gap:1px;padding:6px 0}
@@ -691,6 +699,23 @@
           <span class="num">5</span><span class="lab">Explore</span>
         </button>
       </nav>
+
+      <aside class="formula-card banner" aria-label="The relationship between the cone and the sector">
+        <p class="formula-kicker">The formula</p>
+        <div class="formula" role="math" aria-label="r over l equals theta over 360 degrees">
+          <span class="frac"><span class="num">r</span><span class="den">l</span></span>
+          <span class="eq" aria-hidden="true">=</span>
+          <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
+        </div>
+        <div class="subst" aria-hidden="true">
+          <span class="frac small"><span class="num" id="subR">5</span><span class="den" id="subL">12</span></span>
+          <span class="eq">=</span>
+          <span class="frac small"><span class="num" id="subT">150°</span><span class="den">360°</span></span>
+          <span class="eq">=</span>
+          <span class="val" id="subVal">0.417</span>
+        </div>
+        <p class="formula-note">r and l in the same units. θ in degrees.</p>
+      </aside>
 
       <div class="stage" id="stage">
         <!-- CONE: visually on the RIGHT (CSS order) -->
@@ -855,22 +880,6 @@
           </div>
         </div>
 
-        <aside class="formula-card" aria-label="The relationship between the cone and the sector">
-          <p class="formula-kicker">The formula</p>
-          <div class="formula" role="math" aria-label="r over l equals theta over 360 degrees">
-            <span class="frac"><span class="num">r</span><span class="den">l</span></span>
-            <span class="eq" aria-hidden="true">=</span>
-            <span class="frac"><span class="num">θ</span><span class="den">360°</span></span>
-          </div>
-          <div class="subst" aria-hidden="true">
-            <span class="frac small"><span class="num" id="subR">5</span><span class="den" id="subL">12</span></span>
-            <span class="eq">=</span>
-            <span class="frac small"><span class="num" id="subT">150°</span><span class="den">360°</span></span>
-            <span class="eq">=</span>
-            <span class="val" id="subVal">0.417</span>
-          </div>
-          <p class="formula-note">r and l in the same units. θ in degrees.</p>
-        </aside>
       </div>
 
       <div class="step-card" id="stepCard">
